@@ -47,11 +47,14 @@
     -webkit-text-size-adjust: 100%;
   }
 
+  h1, h2, h3 { overflow-wrap: anywhere; }
+
   body {
     background: var(--color-cream);
     color: var(--color-ink);
     font-family: var(--font-sans);
     text-rendering: optimizeLegibility;
+    overflow-wrap: anywhere;
   }
 
   /* Tailwind v4 resets buttons to the default cursor; every clickable control gets the hand. */
@@ -73,8 +76,8 @@
   }
 
   ::selection {
-    background: var(--color-pink);
-    color: var(--color-cream);
+    background: var(--color-butter);
+    color: var(--color-ink);
   }
 
   /* The outline follows each element's own radius; no reshaping on focus. */
@@ -107,7 +110,7 @@
 /* Entrance animation: elements with .reveal fade/rise in once on load or when
    scrolled into view (see components/ui/Reveal.tsx). */
 @layer utilities {
-  .reveal {
+  .reveal[data-pending="true"] {
     opacity: 0;
     transform: translateY(18px);
     transition:
@@ -115,7 +118,8 @@
       transform 0.9s var(--ease-out-expo);
     transition-delay: var(--reveal-delay, 0ms);
   }
-  .reveal[data-shown="true"] {
+  .reveal[data-shown="true"],
+  .reveal:focus-within {
     opacity: 1;
     transform: none;
   }
@@ -253,18 +257,23 @@
   html {
     scroll-behavior: auto;
   }
-  .reveal {
+  .reveal,
+  .reveal[data-pending="true"] {
     opacity: 1;
     transform: none;
     transition: none;
   }
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
+  /* Preserve colour and focus feedback while removing spatial movement. */
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    animation: none !important;
+    transition-property: color, background-color, border-color, box-shadow, opacity !important;
+    transition-duration: 120ms !important;
+    transition-delay: 0ms !important;
   }
+  .ink-reveal { mask-image: none; -webkit-mask-image: none; }
+  .hero-anim { visibility: visible !important; opacity: 1 !important; filter: none !important; }
+  a:hover svg, button:hover svg { transform: none !important; translate: none !important; }
 }
 
 /* Editorial paper changes give the page a distinct rhythm without extra ornaments. */
@@ -277,3 +286,6 @@
 /* Native details keep their keyboard behavior; supporting text arrives gently. */
 @keyframes disclosure-arrive { from { opacity: 0; transform: translateY(-5px); } }
 details[open] > div { animation: disclosure-arrive 250ms var(--ease-out-quart); }
+
+/* Focused section destinations should read as headings, not giant input outlines. */
+section[tabindex="-1"]:focus { outline: none; }

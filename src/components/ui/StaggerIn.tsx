@@ -2,10 +2,9 @@
 
 import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useRef, type ReactNode } from "react";
 
-gsap.registerPlugin(useGSAP, ScrollTrigger);
+gsap.registerPlugin(useGSAP);
 
 type StaggerInProps = {
   id?: string;
@@ -27,13 +26,28 @@ export function StaggerIn({ id, className = "", children }: StaggerInProps) {
       if (!el) return;
       const mm = gsap.matchMedia();
       mm.add("(prefers-reduced-motion: no-preference)", () => {
-        gsap.from(el, {
+        const entrance = gsap.from(el, {
           y: 48,
           opacity: 0,
           duration: 1.1,
           ease: "expo.out",
-          scrollTrigger: { trigger: el, start: "top 88%", once: true },
+          paused: true,
         });
+        const observer = new IntersectionObserver(([entry]) => {
+          if (!entry.isIntersecting) return;
+          entrance.play();
+          observer.disconnect();
+        }, { rootMargin: "0px 0px -12% 0px" });
+        observer.observe(el);
+        const show = () => {
+          observer.disconnect();
+          entrance.progress(1).pause();
+        };
+        el.addEventListener("focusin", show);
+        return () => {
+          observer.disconnect();
+          el.removeEventListener("focusin", show);
+        };
       });
     },
     { scope: ref },

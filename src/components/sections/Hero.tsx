@@ -149,10 +149,10 @@ export function Hero() {
               <Image
                 src={site.heroPhoto.src}
                 alt={site.heroPhoto.alt}
-                width={913}
-                height={1223}
+                width={site.heroPhoto.width}
+                height={site.heroPhoto.height}
                 preload
-                sizes="(min-width: 1024px) 64vh, 100vw"
+                sizes="(min-width: 1680px) 900px, (min-width: 1024px) 560px, (min-width: 640px) 420px, 70vw"
                 className="hero-cutout h-full w-auto max-w-none select-none"
                 draggable={false}
               />

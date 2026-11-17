@@ -51,3 +51,5 @@ export const inquiryBusinessType = {
   label: "Business type / industry",
   placeholder: "e.g. Retail, food, personal brand",
 };
+
+export const inquiryFallback = "Enable JavaScript to use this form, or get in touch on Instagram.";

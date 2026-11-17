@@ -10,8 +10,10 @@ export const site = {
   heroSubtitle:
     "Marketing, branding and strategy for personal brands and businesses ready to be seen.",
   heroPhoto: {
-    src: "/brand/nat-cutout.webp", // cut out of the original portrait (Brand Identity/Photos/Hero.png)
-    alt: "Nat smiling with arms crossed, wearing a white shirt",
+    src: "/brand/nat-black-cutout.webp", // Source: black/_F7A4617.jpg; background removed without regenerating the portrait
+    alt: "Nat looking at the camera with arms crossed, wearing a black blazer",
+    width: 1021,
+    height: 1600,
   },
   // `||` (not `??`) so an empty env value also falls back.
   url: process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000",

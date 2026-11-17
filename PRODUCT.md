@@ -44,7 +44,7 @@ Nat is the work: a personal brand consultant selling personal brands, so her own
 
 Nat has real past work / portfolio, client names or logos she may show, and client testimonials. None of it is in the repository yet: wait for Nat to supply the actual material. Never fabricate projects, clients, logos, quotes, stats or results.
 
-Available now: Nat's portrait (`public/brand/Hero.png`) and her Instagram account.
+Available now: Nat's portrait (`public/brand/nat-black-cutout.webp`, selected from `black/_F7A4617.jpg`) and her Instagram account.
 
 ## Product Principles
 

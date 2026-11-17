@@ -73,6 +73,7 @@ describe("InquiryForm", () => {
     expect(screen.getByText("Please choose at least one service.")).toBeInTheDocument();
     expect(screen.getByLabelText(/full name/i)).toHaveFocus();
     expect(fetchMock).not.toHaveBeenCalled();
+    expect(screen.getByRole("group", { name: /services interested in/i })).toHaveAccessibleDescription("Please choose at least one service.");
   });
 
   it("links each error message to its field for screen readers", async () => {
@@ -122,6 +123,7 @@ describe("InquiryForm", () => {
     await user.click(screen.getByRole("button", { name: /send another inquiry/i }));
     expect(screen.getByLabelText(/full name/i)).toHaveValue("");
     expect(screen.getByLabelText(/business type \/ industry/i)).toHaveValue("");
+    await waitFor(() => expect(screen.getByLabelText(/full name/i)).toHaveFocus());
   });
 
   it("shows a loading state and sends only once when clicked repeatedly", async () => {
@@ -137,6 +139,10 @@ describe("InquiryForm", () => {
 
     expect(screen.getByRole("button", { name: /sending/i })).toBeDisabled();
     expect(fetchMock).toHaveBeenCalledTimes(1);
+    for (const field of screen.getAllByRole("textbox")) expect(field).toBeDisabled();
+    for (const field of screen.getAllByRole("checkbox")) expect(field).toBeDisabled();
+    act(() => selectService(services[0].id));
+    expect(screen.getByRole("checkbox", { name: services[0].title })).not.toBeChecked();
 
     await act(async () => resolve(jsonResponse({ ok: true })));
     expect(await screen.findByRole("heading", { name: /your inquiry is on its way/i })).toBeInTheDocument();

@@ -213,7 +213,7 @@ Shadows are tokens in `globals.css` (`shadow-panel`, `shadow-ink`, `shadow-halo`
 
 ## Shapes
 
-Soft and round. Pills for every action; generously rounded sheets for cards (1.75rem, 2.25rem from `sm`) and panels (1.5rem); fields at 0.75rem. The signature silhouette is Nat herself: the portrait is cut out along her real outline (an alpha matte from the photo, `public/brand/nat-cutout.webp`), never a circle, arch or geometric mask, and stands on the bottom edge of the hero. Circles appear only as small dots (active nav, card hover). The script mark is used as a CSS mask in the ink footer, bleeding off the edge at about 10% pink.
+Soft and round. Pills for every action; generously rounded sheets for cards (1.75rem, 2.25rem from `sm`) and panels (1.5rem); fields at 0.75rem. The signature silhouette is Nat herself: the portrait is cut out along her real outline (an alpha matte from the photo, `public/brand/nat-black-cutout.webp`), never a circle, arch or geometric mask, and stands on the bottom edge of the hero. Circles appear only as small dots (active nav, card hover). The script mark is used as a CSS mask in the ink footer, bleeding off the edge at about 10% pink.
 
 ## Components
 
@@ -223,7 +223,7 @@ Soft and confident: rounded, plump forms with crisp, decisive feedback.
 - **Shape:** full pill (9999px), 48px tall (52px from `sm`).
 - **Primary:** brand pink (pink-deep) with cream text, padding 24px (28px from `sm`), Graphik 500 at 0.95rem; a pink-tinted shadow (`shadow-pink`). Plain pink is not used as a fill: cream on it is only 3.2:1. The general call to action is always "Work With Me".
 - **Hover / Focus:** background turns ink (with the ink shadow) over 300ms ease-out-quart; trailing arrow nudges up-right; press scales to 0.97; focus shows a 2px pink-deep outline offset 3px.
-- **Ghost:** cream fill with ink text and a 35% ink ring (3:1 boundary) that becomes solid ink on hover; reads on any surface without patches.
+- **Ghost:** cream fill with ink text and a 60% ink ring (3:1 boundary) that becomes solid ink on hover; reads on any surface without patches.
 - **On ink (`onInk`):** cream pill on the ink footer, butter on hover. All three variants come from `buttonClasses()`; no hand-built pills.
 - **Destination:** every "Work With Me" lands on the form panel itself (`#inquiry`), not the section heading above it.
 
@@ -293,3 +293,13 @@ The about section is a butter sheet with a large, light display heading opposite
 Work examples sit on deep paper. Desktop uses unequal columns, a square first study and a portrait second study offset downward. On smaller screens, studies stack in reading order. Keep the illustrative concept captions beside every study until approved client work replaces them.
 
 The contact invitation spans the frame above the letter. Mobile reads introduction, form, then the supporting note and signature. Desktop places the form beside the introduction and note. The sign off and signature occupy separate lines.
+
+## Accessibility and resilient interaction
+
+Small controls and outlined actions use ink at 60% opacity for a visible boundary. Text selection uses ink on butter. The contact signature uses pink deep on the paper sheet. Buttons have minimum heights and may wrap when text is enlarged.
+
+The mobile navigation keeps Tab and Shift Tab inside the open sheet, returns focus to the trigger on Escape, and focuses the destination section after a section jump. On very narrow containers, the header action yields space to the logo and menu; the main hero action remains available.
+
+Reveal content is visible by default. JavaScript opts into entrance effects, and keyboard focus immediately finishes any entrance on a service row or the form panel. Reduced motion removes spatial transitions while preserving brief colour and focus feedback. The form locks its editable controls while sending, preserves values after an error, and returns focus to Full name after reset. Without JavaScript, a visible Instagram contact alternative replaces the form.
+
+The work studies are decorative compositions. Their paper dimensions and graphic type scale in container units, independently of viewport width or reading-text zoom. This preserves the layout at narrow widths and 200% text size.

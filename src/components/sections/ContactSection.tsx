@@ -23,7 +23,7 @@ export function ContactSection() {
         <h2 id="contact-title" className="mb-12 max-w-5xl border-b border-ink/20 pb-10 font-display text-[clamp(3.4rem,8.5vw,6rem)] leading-[0.98] font-light tracking-tight text-balance text-ink sm:mb-16 sm:pb-14">
           Let&apos;s work <span className="text-pink-deep">together.</span>
         </h2>
-        <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,4fr)_minmax(0,7fr)] lg:grid-rows-[auto_1fr] lg:gap-x-24">
+        <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-8 lg:grid-cols-[minmax(0,4fr)_minmax(0,7fr)] lg:grid-rows-[auto_1fr] lg:gap-x-24">
           <p className="max-w-md font-display text-2xl leading-snug text-ink sm:text-3xl">
             Tell me about your brand and what you&apos;d like to build. I&apos;ll reply to the email you
             leave here.
@@ -43,7 +43,7 @@ export function ContactSection() {
             {/* The letter's sign-off: the one script moment in this section. */}
             <p className="mt-8 flex flex-col items-start gap-4 font-display text-xl font-light text-ink-soft">
               Speak soon,
-              <SignatureWrite className="mt-1 block font-script text-7xl leading-none font-normal text-pink lg:text-8xl">
+              <SignatureWrite className="mt-1 block font-script text-7xl leading-none font-normal text-pink-deep lg:text-8xl">
                 Nat.
               </SignatureWrite>
             </p>

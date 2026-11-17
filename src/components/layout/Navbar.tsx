@@ -25,6 +25,7 @@ export function Navbar() {
   const [tucked, setTucked] = useState(false);
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState<string>(SECTION_IDS[0]);
+  const headerRef = useRef<HTMLElement>(null);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const sheetRef = useRef<HTMLDivElement>(null);
   const progressRef = useRef<HTMLSpanElement>(null);
@@ -34,7 +35,7 @@ export function Navbar() {
     gsap.fromTo(
       progressRef.current,
       { scaleX: 0 },
-      { scaleX: 1, ease: "none", scrollTrigger: { start: 0, end: "max", scrub: 0.3 } },
+      { scaleX: 1, ease: "none", scrollTrigger: { start: 0, end: "max", scrub: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? true : 0.3 } },
     );
   });
 
@@ -85,6 +86,19 @@ export function Navbar() {
     sheetRef.current?.querySelector<HTMLElement>("a")?.focus();
 
     const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Tab") {
+        const controls = Array.from(headerRef.current?.querySelectorAll<HTMLElement>("a[href], button:not(:disabled)") ?? [])
+          .filter((element) => element.getClientRects().length > 0);
+        const first = controls[0];
+        const last = controls.at(-1);
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last?.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first?.focus();
+        }
+      }
       if (e.key === "Escape") {
         setOpen(false);
         menuButtonRef.current?.focus();
@@ -92,7 +106,11 @@ export function Navbar() {
     };
     // Close if the viewport grows past the mobile breakpoint.
     const mq = window.matchMedia("(min-width: 768px)");
-    const onMq = () => mq.matches && setOpen(false);
+    const onMq = () => {
+      if (!mq.matches) return;
+      setOpen(false);
+      headerRef.current?.querySelector<HTMLElement>("nav a")?.focus();
+    };
 
     window.addEventListener("keydown", onKey);
     mq.addEventListener("change", onMq);
@@ -111,7 +129,12 @@ export function Navbar() {
     document.body.style.removeProperty("overflow");
     setOpen(false);
     requestAnimationFrame(() => {
-      document.querySelector(href)?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
+      const target = document.querySelector<HTMLElement>(href);
+      if (target) {
+        if (!target.hasAttribute("tabindex")) target.tabIndex = -1;
+        target.focus({ preventScroll: true });
+      }
+      target?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
       history.replaceState(null, "", href);
     });
   }
@@ -122,6 +145,7 @@ export function Navbar() {
 
   return (
     <header
+      ref={headerRef}
       className={`fixed inset-x-0 top-0 z-50 ${compact ? "[--nav-height:4rem]" : "[--nav-height:4.5rem] sm:[--nav-height:5rem]"} transition-[background-color,border-color,backdrop-filter,translate] duration-500 ease-(--ease-out-quart) ${
         solid
           ? "border-b border-ink/10 bg-cream/95 backdrop-blur-md"
@@ -130,9 +154,9 @@ export function Navbar() {
     >
       <nav
         aria-label="Primary"
-        className="mx-auto flex h-(--nav-height) max-w-7xl items-center justify-between gap-3 px-4 transition-[height] duration-300 ease-(--ease-out-quart) sm:px-8 md:grid md:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]"
+        className="@container/navigation mx-auto flex h-(--nav-height) max-w-7xl items-center justify-between gap-3 px-4 transition-[height] duration-300 ease-(--ease-out-quart) sm:px-8 md:grid md:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]"
       >
-        <a href="#home" className="-ml-1 w-fit shrink-0 rounded-md p-1" onClick={() => setOpen(false)}>
+        <a href="#home" className="-ml-1 w-fit shrink-0 rounded-md p-1" onClick={(event) => { if (open) goTo(event, "#home"); }}>
           <Image
             src="/brand/logo.svg"
             alt="Nat. — marketing with Nat"
@@ -157,7 +181,6 @@ export function Navbar() {
                   }`}
                 >
                   {item.label}
-
                 </a>
               </li>
             );
@@ -167,7 +190,7 @@ export function Navbar() {
         <div className="flex items-center justify-end gap-2 md:justify-self-end">
           <LinkButton
             href={`#${INQUIRY_ANCHOR}`}
-            className={`max-md:h-11 max-md:px-4 max-md:text-sm ${open ? "max-md:hidden" : ""}`}
+            className={`@max-xs/navigation:max-md:hidden max-md:h-11 max-md:px-4 max-md:text-sm ${open ? "max-md:hidden" : ""}`}
           >
             Work With Me
           </LinkButton>
@@ -225,9 +248,9 @@ export function Navbar() {
                     href={item.href}
                     aria-current={isActive ? "location" : undefined}
                     onClick={(e) => goTo(e, item.href)}
-                    className={`group flex min-h-20 items-center justify-between gap-4 py-5 ${isActive ? "text-pink-deep" : "text-ink"}`}
+                    className={`group grid min-h-20 grid-cols-[minmax(0,1fr)_auto] items-center gap-3 py-5 ${isActive ? "text-pink-deep" : "text-ink"}`}
                   >
-                    <span className="font-display text-[clamp(2.6rem,11vw,3.5rem)] leading-none font-light tracking-tight">
+                    <span className="min-w-0 break-words font-display text-[clamp(2rem,11vw,3.5rem)] leading-none font-light tracking-tight">
                       {item.label}
                     </span>
                     <ArrowUpRight aria-hidden="true" className="size-6 shrink-0 transition-transform duration-300 ease-(--ease-out-quart) group-hover:translate-x-1 group-hover:-translate-y-1" />

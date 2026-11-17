@@ -16,6 +16,8 @@ export function Reveal({ as: Tag = "div", delay = 0, className = "", children }:
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
+    if (!window.matchMedia("(prefers-reduced-motion: no-preference)").matches) return;
+    el.dataset.pending = "true";
     const io = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) {

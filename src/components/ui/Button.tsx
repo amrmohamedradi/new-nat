@@ -4,17 +4,17 @@ import type { ComponentProps, ReactNode } from "react";
 type Variant = "primary" | "ghost" | "onInk";
 
 const base =
-  "group relative inline-flex items-center justify-center gap-2 rounded-full font-medium tracking-tight " +
+  "group relative inline-flex max-w-full items-center justify-center gap-2 rounded-full font-medium tracking-tight [overflow-wrap:anywhere] " +
   "transition-[background-color,color,box-shadow,transform] duration-300 ease-(--ease-out-quart) " +
   "active:scale-[0.97] disabled:pointer-events-none disabled:opacity-60 select-none";
 
-const sizes = "h-12 px-6 text-[0.95rem] sm:h-13 sm:px-7";
+const sizes = "min-h-12 px-6 py-3 text-[0.95rem] sm:min-h-13 sm:px-7";
 
 const variants: Record<Variant, string> = {
   // Brand pink pill (pink-deep keeps cream text AA at 5:1) → ink on hover.
   primary: "bg-pink-deep text-cream shadow-pink hover:bg-ink hover:shadow-ink",
-  // Cream fill so it reads on any surface; ring at 35% ink keeps the boundary visible (3:1).
-  ghost: "bg-cream text-ink ring-1 ring-inset ring-ink/35 hover:ring-ink hover:bg-paper",
+  // Cream fill so it reads on any surface; ring at 60% ink keeps the boundary visible (3:1).
+  ghost: "bg-cream text-ink ring-1 ring-inset ring-ink/60 hover:ring-ink hover:bg-paper",
   // For the ink footer: cream pill, butter on hover.
   onInk: "bg-cream text-ink hover:bg-butter",
 };

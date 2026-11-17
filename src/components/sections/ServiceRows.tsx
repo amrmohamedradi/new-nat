@@ -25,6 +25,16 @@ export function ServiceRows({ children }: { children: ReactNode }) {
           gsap.set(row.querySelector("[data-rule]"), { scaleX: 0 });
           gsap.set(row.querySelectorAll("[data-rise]"), { opacity: 0, y: 36 });
         }
+        const showFocusedRow = (event: FocusEvent) => {
+          const row = (event.target as HTMLElement).closest("[data-row]");
+          if (!row) return;
+          const content = row.querySelectorAll("[data-rise]");
+          gsap.killTweensOf(content);
+          gsap.set(content, { opacity: 1, y: 0 });
+          gsap.set(row.querySelector("[data-rule]"), { scaleX: 1 });
+        };
+        const list = ref.current;
+        list?.addEventListener("focusin", showFocusedRow);
         ScrollTrigger.batch(rows, {
           start: "top 88%",
           once: true,
@@ -37,6 +47,7 @@ export function ServiceRows({ children }: { children: ReactNode }) {
             });
           },
         });
+        return () => list?.removeEventListener("focusin", showFocusedRow);
       });
     },
     { scope: ref },

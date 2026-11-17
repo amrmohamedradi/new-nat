@@ -14,7 +14,7 @@ import {
   type InquiryResponse,
 } from "@/lib/inquiry-schema";
 import { site } from "@/data/site";
-import { inquiryBusinessType } from "@/data/experience";
+import { inquiryBusinessType, inquiryFallback } from "@/data/experience";
 import { SELECT_SERVICE_EVENT } from "@/lib/select-service";
 
 type TextField = Exclude<InquiryField, "services">;
@@ -52,9 +52,9 @@ function validate(values: Values): Errors {
 
 // Shared control styles: 16px+ text (no iOS zoom), 52px tall, brand focus ring.
 const control =
-  "w-full rounded-xl bg-field text-base text-ink caret-pink-deep placeholder:text-ink-soft/80 ring-1 ring-inset ring-ink/60 " +
+  "w-full rounded-xl bg-field text-base text-ink caret-pink-deep placeholder:text-ink-soft ring-1 ring-inset ring-ink/60 " +
   "transition-[box-shadow,background-color] duration-200 ease-(--ease-out-quart) outline-none " +
-  "hover:ring-ink/80 focus-visible:ring-2 focus-visible:ring-pink-deep focus-visible:shadow-halo " +
+  "disabled:cursor-wait disabled:opacity-70 hover:ring-ink/80 focus-visible:ring-2 focus-visible:ring-pink-deep focus-visible:shadow-halo " +
   "aria-invalid:ring-pink-deep/70 aria-invalid:bg-pink/[0.04]";
 
 const label = "mb-2 block text-sm font-medium text-ink";
@@ -75,10 +75,10 @@ const accentDot: Record<ServiceAccent, string> = {
 
 // One service choice as a pill: a real checkbox (keyboard, screen readers) under a styled label.
 const chip =
-  "group/chip relative inline-flex min-h-11 cursor-pointer items-center gap-2.5 rounded-full bg-field py-2 pr-4 pl-3 " +
-  "text-left text-[0.95rem] leading-snug text-ink ring-1 ring-inset ring-ink/45 " +
+  "group/chip relative inline-flex min-h-11 max-w-full cursor-pointer items-center gap-2.5 rounded-full bg-field py-2 pr-4 pl-3 " +
+  "text-left text-[0.95rem] leading-snug text-ink ring-1 ring-inset ring-ink/60 " +
   "transition-[background-color,box-shadow,transform] duration-300 ease-(--ease-out-quart) " +
-  "hover:ring-ink/60 active:scale-[0.97] has-checked:ring-ink has-focus-visible:ring-2 has-focus-visible:ring-pink-deep has-focus-visible:shadow-halo";
+  "has-disabled:cursor-wait has-disabled:opacity-70 hover:ring-ink/60 active:scale-[0.97] has-checked:ring-ink has-focus-visible:ring-2 has-focus-visible:ring-pink-deep has-focus-visible:shadow-halo";
 
 export function InquiryForm() {
   const uid = useId();
@@ -104,6 +104,7 @@ export function InquiryForm() {
   }, []);
 
   function startOver() {
+    requestAnimationFrame(() => formRef.current?.querySelector<HTMLInputElement>('[name="fullName"]')?.focus());
     startedAt.current = performance.now();
     setStatus("idle");
   }
@@ -111,6 +112,7 @@ export function InquiryForm() {
   // "Inquire" buttons elsewhere on the page add their service to the selection.
   useEffect(() => {
     function onSelect(event: Event) {
+      if (inFlight.current) return;
       const serviceId = (event as CustomEvent<string>).detail;
       const title = getServiceTitle(serviceId);
       if (!title) return;
@@ -273,6 +275,13 @@ export function InquiryForm() {
       </p>
       <p className="text-sm text-ink-soft">I reply by email</p>
     </div>
+    <noscript>
+      <style>{`#inquiry form{display:none}`}</style>
+      <p className="mb-6 text-base leading-relaxed text-ink-soft">
+        {inquiryFallback}{" "}
+        <a href={site.instagram.url} className="inline-flex min-h-11 items-center font-medium text-ink underline underline-offset-4">{site.instagram.handle}</a>
+      </p>
+    </noscript>
     {/* method/action only matter if someone submits before JS loads: POST keeps personal data out of the URL. */}
     <form
       ref={formRef}
@@ -330,6 +339,7 @@ export function InquiryForm() {
         <input
           id={id("fullName")}
           name="fullName"
+          disabled={submitting}
           type="text"
           autoComplete="name"
           aria-required
@@ -350,6 +360,7 @@ export function InquiryForm() {
         <input
           id={id("businessType")}
           name="businessType"
+          disabled={submitting}
           type="text"
           autoComplete="off"
           placeholder={inquiryBusinessType.placeholder}
@@ -378,6 +389,7 @@ export function InquiryForm() {
             <input
               id={id("instagram")}
               name="instagram"
+              disabled={submitting}
               type="text"
               inputMode="text"
               autoComplete="off"
@@ -403,6 +415,7 @@ export function InquiryForm() {
           <input
             id={id("email")}
             name="email"
+            disabled={submitting}
             type="email"
             inputMode="email"
             autoComplete="email"
@@ -444,6 +457,7 @@ export function InquiryForm() {
               <input
                 type="checkbox"
                 name="services"
+                disabled={submitting}
                 value={choice.id}
                 checked={values.services.includes(choice.id)}
                 aria-invalid={!!errors.services}
@@ -457,7 +471,7 @@ export function InquiryForm() {
               >
                 <Check className="size-3 scale-0 text-ink transition-transform duration-300 ease-(--ease-out-expo) peer-checked:scale-100 group-has-checked/chip:scale-100" strokeWidth={3} />
               </span>
-              {choice.title}
+              <span className="min-w-0 break-words">{choice.title}</span>
             </label>
           ))}
         </div>
@@ -465,7 +479,7 @@ export function InquiryForm() {
       </div>
 
       <div data-field>
-        <div className="mb-2 flex items-baseline justify-between gap-4">
+        <div className="mb-2 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-2">
           <label htmlFor={id("message")} className="block text-sm font-medium text-ink">
             Project details <span className="font-normal text-ink-soft">(optional)</span>
           </label>
@@ -482,6 +496,7 @@ export function InquiryForm() {
         <textarea
           id={id("message")}
           name="message"
+          disabled={submitting}
           rows={5}
           placeholder="Tell me a little about your brand, goals and timeline."
           aria-invalid={!!errors.message}

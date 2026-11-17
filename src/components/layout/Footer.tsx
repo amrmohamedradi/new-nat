@@ -76,10 +76,10 @@ export function Footer() {
                 href={site.instagram.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="mt-4 inline-flex min-h-11 items-center gap-2 text-cream/85 transition-colors hover:text-butter"
+                className="mt-4 inline-flex min-h-11 max-w-full items-center gap-2 text-cream/85 transition-colors hover:text-butter"
               >
                 <InstagramIcon aria-hidden="true" className="size-4 shrink-0" />
-                <span className="break-words">{site.instagram.handle}</span>
+                <span className="min-w-0 break-words">{site.instagram.handle}</span>
                 <span className="sr-only">(Instagram, opens in a new tab)</span>
               </a>
             </div>
