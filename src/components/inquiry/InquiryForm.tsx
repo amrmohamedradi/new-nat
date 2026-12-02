@@ -16,6 +16,7 @@ import {
 import { site } from "@/data/site";
 import { inquiryBusinessType, inquiryFallback } from "@/data/experience";
 import { SELECT_SERVICE_EVENT } from "@/lib/select-service";
+import { arabicServices } from "@/data/arabic";
 
 type TextField = Exclude<InquiryField, "services">;
 type Values = Record<TextField, string> & { services: string[] };
@@ -76,11 +77,26 @@ const accentDot: Record<ServiceAccent, string> = {
 // One service choice as a pill: a real checkbox (keyboard, screen readers) under a styled label.
 const chip =
   "group/chip relative inline-flex min-h-11 max-w-full cursor-pointer items-center gap-2.5 rounded-full bg-field py-2 pr-4 pl-3 " +
-  "text-left text-[0.95rem] leading-snug text-ink ring-1 ring-inset ring-ink/60 " +
+  "text-start text-[0.95rem] leading-normal text-ink ring-1 ring-inset ring-ink/60 " +
   "transition-[background-color,box-shadow,transform] duration-300 ease-(--ease-out-quart) " +
   "has-disabled:cursor-wait has-disabled:opacity-70 hover:ring-ink/60 active:scale-[0.97] has-checked:ring-ink has-focus-visible:ring-2 has-focus-visible:ring-pink-deep has-focus-visible:shadow-halo";
 
-export function InquiryForm() {
+const arabicErrors: Record<string, string> = {
+  "Please enter your full name.": "يرجى إدخال الاسم الكامل.",
+  "That name is a little long — 100 characters max.": "الاسم طويل، الحد الأقصى 100 حرف.",
+  "Please keep the business type under 120 characters.": "يرجى ألا يزيد نوع النشاط عن 120 حرفًا.",
+  "Use letters, numbers, periods or underscores (max 30).": "استخدمي حروفًا إنجليزية أو أرقامًا أو نقاطًا أو شرطات سفلية، بحد أقصى 30 حرفًا.",
+  "Please enter your email address.": "يرجى إدخال البريد الإلكتروني.",
+  "That email is too long.": "البريد الإلكتروني طويل جدًا.",
+  "Please enter a valid email address.": "يرجى إدخال بريد إلكتروني صحيح.",
+  "Please choose from the listed services.": "يرجى اختيار خدمة من القائمة.",
+  "Please choose at least one service.": "يرجى اختيار خدمة واحدة على الأقل.",
+  "Please keep it under 3000 characters.": "يرجى ألا تتجاوز التفاصيل 3000 حرف.",
+};
+
+export function InquiryForm({ locale = "en" }: { locale?: "en" | "ar" }) {
+  const ar = locale === "ar";
+  const localizeErrors = (input: Errors): Errors => ar ? Object.fromEntries(Object.entries(input).map(([field, message]) => [field, arabicErrors[message] ?? "يرجى مراجعة هذا الحقل."])) : input;
   const uid = useId();
   const id = (field: string) => `${uid}-${field}`;
 
@@ -123,12 +139,12 @@ export function InquiryForm() {
       });
       setValues((v) => ({ ...v, services: toggleService(v.services, serviceId, true) }));
       setErrors((e) => ({ ...e, services: undefined }));
-      setAnnouncement(`Service selected: ${title}.`);
+      setAnnouncement(ar ? `تم اختيار الخدمة: ${arabicServices[serviceId]?.title ?? "ساعديني في الاختيار"}.` : `Service selected: ${title}.`);
       setServiceFlash(serviceId);
     }
     window.addEventListener(SELECT_SERVICE_EVENT, onSelect);
     return () => window.removeEventListener(SELECT_SERVICE_EVENT, onSelect);
-  }, []);
+  }, [ar]);
 
   useEffect(() => {
     if (!serviceFlash) return;
@@ -139,7 +155,7 @@ export function InquiryForm() {
   function commit(field: InquiryField, next: Values) {
     setValues(next);
     // Once a field has been checked, keep its message in sync as the user fixes it.
-    if (touched[field] || errors[field]) setErrors((e) => ({ ...e, [field]: validate(next)[field] }));
+    if (touched[field] || errors[field]) setErrors((e) => ({ ...e, [field]: localizeErrors(validate(next))[field] }));
   }
 
   function update(field: TextField, value: string) {
@@ -158,13 +174,13 @@ export function InquiryForm() {
       if (handle !== values.instagram) {
         const next = { ...values, instagram: handle };
         setValues(next);
-        setErrors((e) => ({ ...e, instagram: validate(next).instagram }));
+        setErrors((e) => ({ ...e, instagram: localizeErrors(validate(next)).instagram }));
         return;
       }
     }
     // Don't nag about an untouched empty field the user simply tabbed past.
     if (isEmpty(values[field]) && !errors[field]) return;
-    setErrors((e) => ({ ...e, [field]: validate(values)[field] }));
+    setErrors((e) => ({ ...e, [field]: localizeErrors(validate(values))[field] }));
   }
 
   function focusField(field: InquiryField) {
@@ -177,11 +193,11 @@ export function InquiryForm() {
 
   function showErrors(next: Errors) {
     // Render the messages before focusing so aria-describedby is already wired up.
-    flushSync(() => setErrors(next));
+    flushSync(() => setErrors(localizeErrors(next)));
     const first = FIELD_ORDER.find((f) => next[f]);
     if (first) {
       const count = FIELD_ORDER.filter((f) => next[f]).length;
-      setAnnouncement(count === 1 ? "One field needs your attention." : `${count} fields need your attention.`);
+      setAnnouncement(ar ? "يرجى مراجعة الحقول المشار إليها." : count === 1 ? "One field needs your attention." : `${count} fields need your attention.`);
       focusField(first);
     }
   }
@@ -199,7 +215,7 @@ export function InquiryForm() {
 
     inFlight.current = true;
     setStatus("submitting");
-    setAnnouncement("Sending your inquiry…");
+    setAnnouncement(ar ? "جارٍ إرسال استفسارك…" : "Sending your inquiry…");
 
     try {
       const res = await fetch("/api/inquiry", {
@@ -234,12 +250,12 @@ export function InquiryForm() {
       if (data && !data.ok && data.fieldErrors && Object.keys(data.fieldErrors).length) {
         showErrors(data.fieldErrors);
       }
-      const message = data && !data.ok && data.error ? data.error : GENERIC_ERROR;
+      const message = ar ? "تعذر إرسال الاستفسار. حاولي مرة أخرى أو تواصلي معي عبر إنستغرام." : data && !data.ok && data.error ? data.error : GENERIC_ERROR;
       setServerError(message);
       setAnnouncement(message);
     } catch (err) {
       setStatus("idle");
-      const message =
+      const message = ar ? "تعذر الاتصال بالخادم. تحققي من اتصالك وحاولي مرة أخرى." :
         err instanceof DOMException && err.name === "TimeoutError"
           ? "The server took too long to respond. Please try again in a moment."
           : "We couldn't reach the server. Check your connection and try again.";
@@ -251,7 +267,7 @@ export function InquiryForm() {
   }
 
   if (status === "success") {
-    return <SuccessPanel onReset={startOver} />;
+    return <SuccessPanel onReset={startOver} ar={ar} />;
   }
 
   const submitting = status === "submitting";
@@ -271,14 +287,14 @@ export function InquiryForm() {
     {/* Letterhead: the visitor's reply opens like a letter. */}
     <div className="mb-8 flex items-end justify-between gap-4 border-b border-ink/10 pb-5">
       <p className="font-display text-2xl leading-none font-light tracking-tight text-ink sm:text-3xl">
-        Dear Nat,
+        {ar ? "عزيزتي نات،" : "Dear Nat,"}
       </p>
-      <p className="text-sm text-ink-soft">I reply by email</p>
+      <p className="text-sm text-ink-soft">{ar ? "سأرد عبر البريد الإلكتروني" : "I reply by email"}</p>
     </div>
     <noscript>
       <style>{`#inquiry form{display:none}`}</style>
       <p className="mb-6 text-base leading-relaxed text-ink-soft">
-        {inquiryFallback}{" "}
+        {ar ? "للتواصل، يرجى مراسلتي عبر إنستغرام." : inquiryFallback}{" "}
         <a href={site.instagram.url} className="inline-flex min-h-11 items-center font-medium text-ink underline underline-offset-4">{site.instagram.handle}</a>
       </p>
     </noscript>
@@ -303,7 +319,7 @@ export function InquiryForm() {
         >
           <CircleAlert aria-hidden className="mt-0.5 size-5 shrink-0 text-pink-deep" />
           <div>
-            <p className="font-medium">Your inquiry wasn&apos;t sent.</p>
+            <p className="font-medium">{ar ? "لم يُرسل استفسارك." : "Your inquiry wasn't sent."}</p>
             <p className="text-ink-soft">{serverError}</p>
             <a
               href={site.instagram.url}
@@ -311,8 +327,8 @@ export function InquiryForm() {
               rel="noopener noreferrer"
               className="mt-1 inline-flex min-h-11 items-center font-medium text-ink underline decoration-ink/30 underline-offset-4 hover:text-pink-deep"
             >
-              Message {site.instagram.handle} on Instagram
-              <span className="sr-only"> (opens in a new tab)</span>
+              {ar ? "راسليني على إنستغرام" : `Message ${site.instagram.handle} on Instagram`}
+              <span className="sr-only">{ar ? " (يفتح في نافذة جديدة)" : " (opens in a new tab)"}</span>
             </a>
           </div>
         </div>
@@ -334,7 +350,7 @@ export function InquiryForm() {
 
       <div data-field>
         <label htmlFor={id("fullName")} className={label}>
-          Full name <Req />
+          {ar ? "الاسم الكامل" : "Full name"} <Req ar={ar} />
         </label>
         <input
           id={id("fullName")}
@@ -355,7 +371,7 @@ export function InquiryForm() {
 
       <div data-field>
         <label htmlFor={id("businessType")} className={label}>
-          {inquiryBusinessType.label} <span className="font-normal text-ink-soft">(optional)</span>
+          {ar ? "نوع النشاط / المجال" : inquiryBusinessType.label} <span className="font-normal text-ink-soft">{ar ? "(اختياري)" : "(optional)"}</span>
         </label>
         <input
           id={id("businessType")}
@@ -363,7 +379,7 @@ export function InquiryForm() {
           disabled={submitting}
           type="text"
           autoComplete="off"
-          placeholder={inquiryBusinessType.placeholder}
+          placeholder={ar ? "مثال: تجارة، أغذية، علامة شخصية" : inquiryBusinessType.placeholder}
           aria-invalid={!!errors.businessType}
           aria-describedby={described("businessType")}
           value={values.businessType}
@@ -377,7 +393,7 @@ export function InquiryForm() {
       <div data-field className="grid gap-6 sm:grid-cols-2">
         <div>
           <label htmlFor={id("instagram")} className={label}>
-            Instagram username <span className="font-normal text-ink-soft">(optional)</span>
+            {ar ? "اسم المستخدم على إنستغرام" : "Instagram username"} <span className="font-normal text-ink-soft">{ar ? "(اختياري)" : "(optional)"}</span>
           </label>
           <div className="relative">
             <span
@@ -388,6 +404,7 @@ export function InquiryForm() {
             </span>
             <input
               id={id("instagram")}
+              dir="ltr"
               name="instagram"
               disabled={submitting}
               type="text"
@@ -410,10 +427,11 @@ export function InquiryForm() {
 
         <div>
           <label htmlFor={id("email")} className={label}>
-            Email address <Req />
+            {ar ? "البريد الإلكتروني" : "Email address"} <Req ar={ar} />
           </label>
           <input
             id={id("email")}
+            dir="ltr"
             name="email"
             disabled={submitting}
             type="email"
@@ -437,7 +455,7 @@ export function InquiryForm() {
       {/* Every choice visible at once: one tap on a phone, no dropdown to open. */}
       <div data-field>
         <p id={id("services-legend")} className={label}>
-          Services interested in <Req /> <span className="font-normal text-ink-soft">(choose any)</span>
+          {ar ? "الخدمات التي تهمك" : "Services interested in"} <Req ar={ar} /> <span className="font-normal text-ink-soft">{ar ? "(يمكن اختيار أكثر من خدمة)" : "(choose any)"}</span>
         </p>
         <div
           role="group"
@@ -445,8 +463,8 @@ export function InquiryForm() {
           aria-describedby={described("services")}
           className="flex flex-wrap gap-2.5"
         >
-          {[...services.map((s) => ({ id: s.id, title: s.title, dot: accentDot[s.accent], on: accentChecked[s.accent] })),
-            { id: NOT_SURE_ID, title: NOT_SURE_TITLE, dot: "bg-transparent ring-1 ring-inset ring-ink/40", on: "has-checked:bg-paper" },
+          {[...services.map((s) => ({ id: s.id, title: ar ? arabicServices[s.id].title : s.title, dot: accentDot[s.accent], on: accentChecked[s.accent] })),
+            { id: NOT_SURE_ID, title: ar ? "لست متأكدة بعد، ساعديني في الاختيار" : NOT_SURE_TITLE, dot: "bg-transparent ring-1 ring-inset ring-ink/40", on: "has-checked:bg-paper" },
           ].map((choice) => (
             <label
               key={choice.id}
@@ -481,7 +499,7 @@ export function InquiryForm() {
       <div data-field>
         <div className="mb-2 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-2">
           <label htmlFor={id("message")} className="block text-sm font-medium text-ink">
-            Project details <span className="font-normal text-ink-soft">(optional)</span>
+            {ar ? "تفاصيل المشروع" : "Project details"} <span className="font-normal text-ink-soft">{ar ? "(اختياري)" : "(optional)"}</span>
           </label>
           <span
             id={id("message-count")}
@@ -490,7 +508,7 @@ export function InquiryForm() {
             }`}
           >
             {values.message.length.toLocaleString("en-US")} / {MESSAGE_MAX.toLocaleString("en-US")}
-            <span className="sr-only"> characters</span>
+            <span className="sr-only">{ar ? " حرف" : " characters"}</span>
           </span>
         </div>
         <textarea
@@ -498,7 +516,7 @@ export function InquiryForm() {
           name="message"
           disabled={submitting}
           rows={5}
-          placeholder="Tell me a little about your brand, goals and timeline."
+          placeholder={ar ? "أخبريني قليلًا عن علامتك وأهدافك والجدول الزمني." : "Tell me a little about your brand, goals and timeline."}
           aria-invalid={!!errors.message}
           aria-describedby={described("message", id("message-count"))}
           value={values.message}
@@ -511,20 +529,20 @@ export function InquiryForm() {
 
       <div data-field className="flex flex-col gap-4 pt-2 sm:flex-row sm:items-center sm:justify-between">
         <p className="text-xs text-ink-soft">
-          <span aria-hidden className="text-pink-deep">*</span> Required fields
+          <span aria-hidden className="text-pink-deep">*</span> {ar ? "حقول مطلوبة" : "Required fields"}
         </p>
         <Button type="submit" disabled={submitting} className="w-full sm:w-auto">
           {submitting ? (
             <>
               <LoaderCircle aria-hidden className="size-4 animate-spin" />
-              Sending…
+              {ar ? "جارٍ الإرسال…" : "Sending…"}
             </>
           ) : (
             <>
-              Send inquiry
+              {ar ? "إرسال الاستفسار" : "Send inquiry"}
               <ArrowRight
                 aria-hidden
-                className="size-4 transition-transform duration-300 ease-(--ease-out-quart) group-hover:translate-x-0.5"
+                className={`size-4 transition-transform duration-300 ease-(--ease-out-quart) ${ar ? "rotate-180 group-hover:-translate-x-0.5" : "group-hover:translate-x-0.5"}`}
               />
             </>
           )}
@@ -535,18 +553,18 @@ export function InquiryForm() {
   );
 }
 
-function Req() {
+function Req({ ar }: { ar: boolean }) {
   return (
     <>
       <span aria-hidden className="text-pink-deep">
         *
       </span>
-      <span className="sr-only">(required)</span>
+      <span className="sr-only">{ar ? "(مطلوب)" : "(required)"}</span>
     </>
   );
 }
 
-function SuccessPanel({ onReset }: { onReset: () => void }) {
+function SuccessPanel({ onReset, ar }: { onReset: () => void; ar: boolean }) {
   const headingRef = useRef<HTMLHeadingElement>(null);
   const [drawn, setDrawn] = useState(false);
 
@@ -583,23 +601,23 @@ function SuccessPanel({ onReset }: { onReset: () => void }) {
         tabIndex={-1}
         className="mt-6 font-display text-2xl font-medium tracking-tight text-ink outline-none sm:text-3xl"
       >
-        Thank you, your inquiry is on its way.
+        {ar ? "شكرًا لك، تم إرسال استفسارك." : "Thank you, your inquiry is on its way."}
       </h3>
       <p className="mt-3 max-w-sm text-base leading-relaxed text-ink-soft">
-        I&apos;ll reply to the email address you shared. Meanwhile, say hello on{" "}
+        {ar ? "سأرد على بريدك الإلكتروني. يمكنك أيضًا التواصل معي على " : "I'll reply to the email address you shared. Meanwhile, say hello on "}
         <a
           href={site.instagram.url}
           target="_blank"
           rel="noopener noreferrer"
           className="font-medium text-ink underline decoration-ink/30 underline-offset-4 hover:text-pink-deep"
         >
-          Instagram
-          <span className="sr-only"> (opens in a new tab)</span>
+          {ar ? "إنستغرام" : "Instagram"}
+          <span className="sr-only">{ar ? " (يفتح في نافذة جديدة)" : " (opens in a new tab)"}</span>
         </a>
         .
       </p>
       <Button type="button" variant="ghost" onClick={onReset} className="mt-8">
-        Send another inquiry
+        {ar ? "إرسال استفسار آخر" : "Send another inquiry"}
       </Button>
     </div>
   );

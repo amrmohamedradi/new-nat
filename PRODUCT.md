@@ -24,7 +24,7 @@ Nat is the work: a personal brand consultant selling personal brands, so her own
 
 - Most visitors come from Instagram, on mobile.
 - The inquiry form posts to `/api/inquiry` and is delivered to Nat by email via Resend; Nat replies from her inbox.
-- English only for now.
+- English and Arabic, with a language switch and right to left Arabic content.
 
 ## Capabilities and Constraints
 

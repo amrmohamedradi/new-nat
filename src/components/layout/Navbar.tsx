@@ -188,6 +188,7 @@ export function Navbar() {
         </ul>
 
         <div className="flex items-center justify-end gap-2 md:justify-self-end">
+          <a href="/ar" lang="ar" className="rounded-full px-3 py-2 text-sm font-medium text-ink hover:bg-paper" aria-label="عرض الموقع باللغة العربية">العربية</a>
           <LinkButton
             href={`#${INQUIRY_ANCHOR}`}
             className={`@max-xs/navigation:max-md:hidden max-md:h-11 max-md:px-4 max-md:text-sm ${open ? "max-md:hidden" : ""}`}

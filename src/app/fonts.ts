@@ -30,3 +30,12 @@ export const body = localFont({
   variable: "--font-body",
   display: "swap",
 });
+
+export const arabic = localFont({
+  src: [
+    { path: "../fonts/GraphikArabic-Full-Regular.otf", weight: "400" },
+    { path: "../fonts/GraphikArabic-Full-Medium.otf", weight: "500" },
+  ],
+  variable: "--font-arabic",
+  display: "swap",
+});

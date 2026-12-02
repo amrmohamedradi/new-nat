@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { site } from "@/data/site";
-import { body, display, script } from "./fonts";
+import { arabic, body, display, script } from "./fonts";
 import "./globals.css";
 
 const title = "Nat. — Marketing & Branding";
@@ -12,7 +12,7 @@ export const metadata: Metadata = {
   title,
   description,
   applicationName: site.name,
-  alternates: { canonical: "/" },
+  alternates: { canonical: "/", languages: { en: "/", ar: "/ar" } },
   openGraph: {
     type: "website",
     url: "/",
@@ -35,7 +35,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${script.variable} ${display.variable} ${body.variable} antialiased`}>
+    <html lang="en" className={`${script.variable} ${display.variable} ${body.variable} ${arabic.variable} antialiased`}>
       <head>
         {/* Without JS, reveal-on-scroll content must still be visible. */}
         <noscript>
