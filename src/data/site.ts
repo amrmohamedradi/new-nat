@@ -37,7 +37,7 @@ export const site = {
     caseStudies: true,
     results: true,
     testimonials: true,
-    pricing: true,
+    pricing: false, // Off: no prices or engagement models are published on the site.
     faq: true,
     finalCta: true,
     stickyMobileCta: true,

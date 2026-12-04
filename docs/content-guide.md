@@ -27,7 +27,8 @@ Lists can be reordered by moving entries, shortened by deleting entries and exte
 - **Whole sections:** `site.sections` in `site.ts`. For example, `pricing: false` removes the pricing section and its menu link.
 - **One item:** add `hidden: true` to a stat, logo, case study, metric or testimonial.
 - **One service:** `enabled: true/false` in `services.ts`. Disabled services disappear from the cards, the form and the emails.
-- **One engagement model:** `enabled` in `pricing.ts`. To show prices, set `showPrices: true` and fill each `price` (e.g. `"From $450"`).
+- **Pricing section:** off (`site.sections.pricing = false`): the site publishes no prices. To bring back the engagement models, set it to `true`; prices stay hidden unless `pricing.showPrices` is `true`. Each model also has its own `enabled`.
+- **Budget question in the form:** off (`inquiryForm.askBudget = false` in `contact.ts`).
 - **Mobile sticky button:** `site.sections.stickyMobileCta`.
 
 A section also hides itself when it has nothing left to show, for example when every testimonial is hidden.

@@ -41,7 +41,9 @@ export const inquiryForm = {
     { id: "call", label: "Book a free discovery call" },
     { id: "email", label: "Reply by email first" },
   ],
-  // Monthly marketing budget (optional field). Edit labels and currency freely; keep ids stable.
+  // Optional "monthly marketing budget" question. Off: the site shows no amounts at all.
+  // Set to true to ask it again (edit labels and currency freely; keep ids stable).
+  askBudget: false,
   budgetOptions: [
     { id: "under-500", label: "Under $500" },
     { id: "500-1500", label: "$500 – $1,500" },

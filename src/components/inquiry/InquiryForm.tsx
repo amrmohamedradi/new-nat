@@ -135,7 +135,7 @@ const COPY = {
     message: "Business goals / project brief",
     messagePlaceholder: inquiryForm.goalsPlaceholder,
     details: "Add business details",
-    detailsHint: "Website, industry, Instagram and budget help me prepare.",
+    detailsHint: inquiryForm.askBudget ? "Website, industry, Instagram and budget help me prepare." : "Website, industry and Instagram help me prepare.",
     website: "Website",
     industry: "Industry",
     industryPlaceholder: inquiryForm.industryPlaceholder,
@@ -172,7 +172,7 @@ const COPY = {
     message: "أهداف العمل / وصف المشروع",
     messagePlaceholder: "ما الذي تريدين تحقيقه، ومتى؟ وهل جربتِ شيئًا من قبل؟",
     details: "إضافة تفاصيل عن نشاطك",
-    detailsHint: "الموقع والمجال وإنستغرام والميزانية تساعدني على الاستعداد.",
+    detailsHint: inquiryForm.askBudget ? "الموقع والمجال وإنستغرام والميزانية تساعدني على الاستعداد." : "الموقع والمجال وإنستغرام تساعدني على الاستعداد.",
     website: "الموقع الإلكتروني",
     industry: "المجال",
     industryPlaceholder: "مثال: تجميل، أغذية، تدريب، تجارة",
@@ -697,6 +697,7 @@ export function InquiryForm({ locale = "en" }: { locale?: "en" | "ar" }) {
             </div>
             {errorText("instagram")}
           </div>
+          {inquiryForm.askBudget ? (
           <div>
             <label htmlFor={id("budget")} className={label}>
               {t.budget} {optional}
@@ -722,6 +723,7 @@ export function InquiryForm({ locale = "en" }: { locale?: "en" | "ar" }) {
             </select>
             {errorText("budget")}
           </div>
+          ) : null}
         </div>
       </details>
 

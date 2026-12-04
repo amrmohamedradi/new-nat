@@ -271,7 +271,6 @@ describe("InquiryForm", () => {
 
     await user.clear(screen.getByLabelText(/^website/i));
     await user.type(screen.getByLabelText(/^website/i), "example.com");
-    await user.selectOptions(screen.getByLabelText(/monthly marketing budget/i), "500-1500");
     fetchMock.mockResolvedValue(jsonResponse({ ok: true }));
     await user.click(screen.getByRole("button", { name: /send inquiry/i }));
     await waitFor(() => expect(fetchMock).toHaveBeenCalledOnce());
@@ -279,7 +278,7 @@ describe("InquiryForm", () => {
       start: "call",
       phone: "+20 100 123 4567",
       website: "https://example.com",
-      budget: "500-1500",
     });
+    expect(screen.queryByLabelText(/monthly marketing budget/i)).not.toBeInTheDocument();
   });
 });
