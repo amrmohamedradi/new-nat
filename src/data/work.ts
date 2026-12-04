@@ -1,7 +1,8 @@
 // Temporary preview content. Replace these examples with Nat's approved work.
+// The visible note must keep saying these are concepts, not client projects or results.
 export const workPreview = {
-  heading: "A little of what we could create.",
-  note: "Illustrative examples for this website preview. These are not client projects or results.",
+  heading: "How I approach a brief.",
+  note: "Two sample concepts that show how I think through common briefs. They are not client projects or results.",
   projects: [
     {
       title: "A personal brand, with a clear point of view.",
@@ -28,12 +29,13 @@ export const workPreview = {
   ],
 } as const;
 
+// Proposed process; Nat to confirm the final steps.
 export const collaborationPreview = {
   heading: "From a first hello to a clear next step.",
-  note: "Proposed process for this preview. Final steps will be confirmed by Nat.",
+  note: "No commitment until we have agreed scope, deliverables, timing and price together.",
   steps: [
     { title: "Tell me what you have in mind.", description: "Share a little about your brand and choose a service, or ask for help choosing." },
-    { title: "Talk through the possibilities.", description: "An email conversation can clarify your goals, questions and the support you are looking for." },
+    { title: "Talk through the possibilities.", description: "I reply by email so we can talk through your goals, your questions and the support you need." },
     { title: "Agree on the way forward.", description: "Discuss the scope, deliverables and timing before deciding whether to work together." },
   ],
 } as const;

@@ -35,7 +35,7 @@ export function ArabicServices() {
           </div>
           <div className="md:col-span-4 md:pb-3">
             <p className="max-w-sm text-base leading-loose text-ink-soft md:me-auto">
-              اختاري نقطة البداية المناسبة لك. كل خدمة تفتح بابًا للحوار، وكل خطة تُصمّم حول احتياجاتك. أوصاف الخدمات مسودة للمعاينة بانتظار تأكيد نات.
+              اختاري نقطة البداية المناسبة لك، أو أكثر من خدمة. كل مشروع يُصمَّم حولك: نتفق معًا على نطاق العمل والمخرجات والوقت والتكلفة قبل البدء.
             </p>
           </div>
         </div>
@@ -75,9 +75,9 @@ export function ArabicServices() {
                 <div data-rise className="max-w-md text-base leading-relaxed text-ink-soft">
                   <p>{service.description}</p>
                   <div className="mt-5">
-                    <Disclosure title="هل هذه الخدمة مناسبة لي؟">
+                    <Disclosure title="لمن هذه الخدمة وماذا تتضمن؟">
                       <p>{serviceDetails[service.id].fit}</p>
-                      <p className="mt-4 font-medium text-ink">مجالات الدعم الممكنة</p>
+                      <p className="mt-4 font-medium text-ink">ما يمكننا العمل عليه</p>
                       <ul className="mt-2 list-disc space-y-2 ps-5">
                         {serviceDetails[service.id].outcomes.map((outcome) => <li key={outcome}>{outcome}</li>)}
                       </ul>

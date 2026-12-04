@@ -34,8 +34,8 @@ export function Services() {
           </div>
           <div className="md:col-span-4 md:pb-3">
             <p className="max-w-sm text-base leading-relaxed text-ink-soft md:ml-auto">
-              Pick a starting point below. Each one opens a conversation, and every plan is shaped
-              around you. Service descriptions are draft copy for this preview, pending Nat&apos;s confirmation.
+              Pick a starting point below, or several. Every project is scoped around you: we agree
+              the scope, deliverables, timing and price together before any work starts.
             </p>
           </div>
         </div>
@@ -75,9 +75,9 @@ export function Services() {
                 <div data-rise className="max-w-md text-base leading-relaxed text-ink-soft">
                   <p>{service.description}</p>
                   <div className="mt-5">
-                    <Disclosure title="Is this for me?">
+                    <Disclosure title="Who it’s for & what you get">
                       <p>{serviceDetails[service.id].fit}</p>
-                      <p className="mt-4 font-medium text-ink">Possible areas of support</p>
+                      <p className="mt-4 font-medium text-ink">What we can work on</p>
                       <ul className="mt-2 list-disc space-y-2 pl-5">
                         {serviceDetails[service.id].outcomes.map((outcome) => <li key={outcome}>{outcome}</li>)}
                       </ul>

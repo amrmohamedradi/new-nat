@@ -9,7 +9,7 @@ import { ArrowUpRight } from "lucide-react";
 import { useEffect, useRef, useState, type MouseEvent } from "react";
 import { LinkButton } from "@/components/ui/Button";
 import { site as baseSite } from "@/data/site";
-const site = { ...baseSite, tagline: "رؤيتك بلمسة Nat.", nav: [{label:"الرئيسية",href:"#home"},{label:"الخدمات",href:"#services"},{label:"الأعمال",href:"#work"},{label:"التواصل",href:"#contact"}] };
+const site = { ...baseSite, tagline: "رؤيتك بلمسة Nat.", nav: [{label:"الرئيسية",href:"#home"},{label:"الخدمات",href:"#services"},{label:"طريقة العمل",href:"#work"},{label:"التواصل",href:"#contact"}] };
 import { INQUIRY_ANCHOR } from "@/lib/select-service";
 import { InstagramIcon } from "@/components/layout/InstagramIcon";
 

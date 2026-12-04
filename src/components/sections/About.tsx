@@ -1,4 +1,7 @@
+import { ArrowUpRight } from "lucide-react";
+import { InstagramIcon } from "@/components/layout/InstagramIcon";
 import { about } from "@/data/experience";
+import { site } from "@/data/site";
 
 export function About() {
   return (
@@ -9,6 +12,12 @@ export function About() {
           <p className="font-display text-2xl leading-snug text-ink sm:text-3xl">{about.intro}</p>
           <p className="mt-5 text-base leading-relaxed text-ink-soft">{about.body}</p>
           <p className="mt-6 text-sm font-medium text-ink">{about.closing}</p>
+          <a href={site.instagram.url} target="_blank" rel="noopener noreferrer" className="group mt-6 inline-flex flex-wrap items-center gap-x-2 gap-y-1 border-b border-ink/40 pb-1 text-sm font-medium text-ink transition-colors hover:border-pink-deep hover:text-pink-deep">
+            <InstagramIcon aria-hidden="true" className="size-4 shrink-0" />
+            {about.instagramLead}: <span dir="ltr">{site.instagram.handle}</span>
+            <ArrowUpRight aria-hidden="true" className="size-4 shrink-0 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+            <span className="sr-only"> (opens in a new tab)</span>
+          </a>
         </div>
       </div>
     </section>

@@ -4,6 +4,7 @@ export const about = {
   intro: "I'm Nat. I work with personal brands and businesses on the strategy, identity and presence that bring their vision into focus.",
   body: "Our starting point is you: what you want to say, who you want to reach and where you want to go. From there, we can connect the thinking behind your brand with the way it shows up.",
   closing: "Your vision. A thoughtful direction. A touch of Nat.",
+  instagramLead: "See how I think about brands, day to day, on Instagram",
 };
 
 export const serviceDetails: Record<string, { fit: string; outcomes: string[] }> = {

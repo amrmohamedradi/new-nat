@@ -17,26 +17,26 @@ export const services = [
     id: "consultations-strategy",
     title: "Consultations & Strategy Building",
     description:
-      "For a brand that needs a clearer direction. We explore your challenges, audience and priorities to shape a practical plan for what comes next.",
+      "Not sure where to focus next? We look at your audience, your challenges and your priorities, and turn them into a practical plan you can act on.",
     accent: "butter",
   },
   {
     id: "online-presence",
     title: "Build Your Online Presence — for Personal Brands",
     description:
-      "For creators, founders and professionals ready to show up with purpose. We explore your positioning, voice and content direction so your online presence feels like you.",
+      "Posting without a clear direction? For creators, founders and professionals: define what you want to be known for, how you sound and what to share, so your presence feels like you.",
     accent: "lime",
   },
   {
     id: "branding-packaging",
     title: "Branding & Packaging Design",
-    description: "For businesses creating a new look or rethinking an existing one. Explore a visual identity and packaging direction that bring your brand story together.",
+    description: "Does your look tell a different story from your product? For businesses launching or refreshing: a visual identity and packaging direction that work as one.",
     accent: "sky",
   },
   {
     id: "brand-experiences-events",
     title: "Brand Experiences & Events",
-    description: "For brands looking to connect with people beyond the screen. Explore an activation or event concept built around your audience and the experience you want to create.",
+    description: "Want people to meet your brand beyond the screen? An activation or event concept built around your audience and the experience you want them to remember.",
     accent: "lilac",
   },
 ] as const satisfies readonly Service[];

@@ -172,7 +172,7 @@ export function ArabicHero() {
         {/* Copy: beside her on desktop (bottom left), under her on phones and tablets */}
         <div className="hero-copy relative z-30 mx-auto max-w-xl px-4 sm:px-8 lg:absolute lg:bottom-[6%] lg:left-0 lg:mx-0 lg:w-[min(24rem,30%)] lg:max-w-none lg:pr-0">
           <p data-intro="copy" className="hero-anim text-lg leading-relaxed text-pretty text-ink-soft sm:text-xl">
-            التسويق وبناء الهوية والاستراتيجية للعلامات الشخصية والأعمال المستعدة للظهور.
+            استراتيجية العلامة، والحضور الرقمي، والهوية والتغليف، وفعاليات العلامات، للعلامات الشخصية والأعمال المستعدة للظهور.
           </p>
           <div data-intro="copy" className="hero-anim mt-7 flex flex-wrap items-center gap-3">
             <LinkButton href={`#${INQUIRY_ANCHOR}`}>

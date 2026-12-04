@@ -10,7 +10,7 @@ import { ArabicFooter } from "@/components/ar/ArabicFooter";
 import { site } from "@/data/site";
 
 const title = "Nat. | التسويق وبناء العلامات";
-const description = "التسويق وبناء الهوية والاستراتيجية للعلامات الشخصية والأعمال المستعدة للظهور.";
+const description = "استراتيجية العلامة، والحضور الرقمي، والهوية والتغليف، وفعاليات العلامات، للعلامات الشخصية والأعمال المستعدة للظهور.";
 export const metadata: Metadata = {
   title, description,
   alternates: { canonical: "/ar", languages: { en: "/", ar: "/ar" } },

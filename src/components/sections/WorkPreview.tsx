@@ -9,18 +9,18 @@ function ConceptStudy({ packaging }: { packaging: boolean }) {
   return (
     <div data-study aria-hidden="true" className={`study-canvas @container/study relative flex aspect-[5/4] min-h-80 w-full min-w-0 flex-col justify-center overflow-hidden rounded-[1.75rem] px-[24px] py-14 sm:min-h-0 sm:px-[32px] ${packaging ? "bg-lilac" : "bg-butter"}`}>
       <div className="absolute inset-x-[24px] top-7 flex justify-between gap-4 pb-3 text-[clamp(10px,2.8cqw,12px)] text-ink-soft sm:inset-x-[32px] sm:top-10">
-        <span>{packaging ? "Colour. Form. Feeling." : "A voice of your own."}</span><span>{packaging ? "Identity study" : "Brand study"}</span>
+        <span>{packaging ? "Colour. Form. Feeling." : "A voice of your own."}</span><span>Sample concept</span>
         <span data-study-rule className="absolute inset-x-0 bottom-0 h-px bg-ink/20" />
       </div>
       {packaging ? (
         <div className="relative mt-8 flex items-end justify-center gap-[4cqw]">
           <div data-study-piece className="flex h-[44cqw] w-[28cqw] -rotate-6 flex-col justify-between bg-ink p-[4cqw] text-cream">
             <span className="font-display text-[2.6cqw]">A thoughtful<br />little detail.</span>
-            <span className="font-display text-[6.3cqw] leading-[0.95] font-light tracking-tight text-butter">Made<br />to<br />matter.</span>
+            <span className="font-display text-[4.8cqw] leading-[0.95] font-light tracking-tight text-butter">Made<br />to<br />matter.</span>
             <span className="text-[2.4cqw]">Packaging concept</span>
           </div>
           <div data-study-piece className="mb-3 flex h-[35cqw] w-[28cqw] rotate-6 flex-col justify-between bg-cream p-[4cqw] text-ink">
-            <span className="font-display text-[6cqw] leading-none font-medium">Small<br />details.<br />Big feeling.</span>
+            <span className="font-display text-[4.6cqw] leading-none font-medium">Small<br />details.<br />Big feeling.</span>
             <div className="flex gap-[1.2cqw]"><span className="size-[3cqw] shrink-0 rounded-full bg-ink" /><span className="size-[3cqw] shrink-0 rounded-full bg-pink-deep" /><span className="size-[3cqw] shrink-0 rounded-full bg-lilac ring-1 ring-inset ring-ink/20" /></div>
           </div>
         </div>

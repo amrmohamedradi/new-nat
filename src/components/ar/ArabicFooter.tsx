@@ -4,7 +4,7 @@ import { ArrowUp, ArrowUpRight } from "lucide-react";
 import { SignatureWrite } from "@/components/ui/SignatureWrite";
 import { buttonClasses } from "@/components/ui/Button";
 import { site as baseSite } from "@/data/site";
-const site = { ...baseSite, nav: [{label:"الرئيسية",href:"#home"},{label:"الخدمات",href:"#services"},{label:"الأعمال",href:"#work"},{label:"التواصل",href:"#contact"}] };
+const site = { ...baseSite, nav: [{label:"الرئيسية",href:"#home"},{label:"الخدمات",href:"#services"},{label:"طريقة العمل",href:"#work"},{label:"التواصل",href:"#contact"}] };
 import { INQUIRY_ANCHOR } from "@/lib/select-service";
 import { FooterCurtain } from "@/components/layout/FooterCurtain";
 import { InstagramIcon } from "@/components/layout/InstagramIcon";

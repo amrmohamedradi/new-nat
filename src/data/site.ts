@@ -8,7 +8,7 @@ export const site = {
   // Draft intro — based on the account's stated focus (marketing & branding
   // for personal brands). Nat should confirm or rewrite this line.
   heroSubtitle:
-    "Marketing, branding and strategy for personal brands and businesses ready to be seen.",
+    "Brand strategy, online presence, identity & packaging, and brand events for personal brands and businesses ready to be seen.",
   heroPhoto: {
     src: "/brand/nat-black-cutout.webp", // Source: black/_F7A4617.jpg; background removed without regenerating the portrait
     alt: "Nat looking at the camera with arms crossed, wearing a black blazer",
@@ -24,7 +24,7 @@ export const site = {
   nav: [
     { label: "Home", href: "#home" },
     { label: "Services", href: "#services" },
-    { label: "Work", href: "#work" },
+    { label: "Approach", href: "#work" },
     { label: "Contact", href: "#contact" },
   ],
 } as const;
