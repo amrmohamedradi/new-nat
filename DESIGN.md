@@ -280,11 +280,25 @@ On screens at least 1024px wide and 760px tall the footer is a curtain: it is pi
 - **Don't** redraw, recolor or reconstruct the logo or the script mark; use the files in `public/brand/`.
 - **Don't** use gradients beyond the barest soft blur, or glass effects as decoration.
 - **Don't** set body copy, buttons or labels in the script face.
-- **Don't** add stock illustrations, invented stats, testimonials, clients or social links.
+- **Don't** add stock illustrations, invented stats, testimonials, clients or social links. Placeholders are allowed only as labelled demo content (`demo: true`).
 - **Don't** float cards with shadows; tinted sheets are flat.
 - **Don't** put eyebrow labels or kickers above headings.
 - **Don't** surround the portrait with decorative suns, dots, tags or a script watermark.
 - **Don't** put Nat in a frame, circle or arch in the hero; she stands cut out on the page.
+
+## Conversion sections (spec 0001)
+
+The landing page adds sections that follow the same stationery language:
+- **Hero copy:** the visible h1 is the benefit headline (Aloevera, medium) in the bottom-left column; "Hello, this is Nat." stays the decorative stage. Trust points (pink-deep checks) sit bottom right on desktop, under the buttons on smaller screens. The primary action is "Book a Free Discovery Call" (label in `site.cta`); "Work With Me" is retired.
+- **Trust bar:** large light numerals over fine ink rules; logo tiles on deep paper (dashed outline while they are placeholders).
+- **Services:** one pastel sheet per service in a two-column grid: numeral and icon, title, the problem (ink rule on the left), description, deliverables with checks, "Best for", Inquire pill. Nothing is hover-only.
+- **Why Nat:** the butter sheet now carries the introduction plus six numbered benefits.
+- **Process:** a deep paper panel with numbered circles joined by an ink line.
+- **Case studies:** typeset pastel covers (container-scaled type) until real photos arrive; cards lift 4px on hover.
+- **Results:** a rounded ink sheet, the only ink surface above the footer; metric cells divided by cream hairlines.
+- **Engagement models:** deep paper cards, with the featured model on ink.
+- **Demo labels:** an ink "Sample" pill (butter on ink) on every unverified item, plus a dashed-outline note per section. These are the only dashed outlines in the system, so placeholders always read as placeholders.
+- **Mobile sticky action:** a cream bar with the primary button, shown while the hero buttons are off screen and hidden while the form is in view.
 
 ## Editorial page rhythm
 

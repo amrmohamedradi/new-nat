@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRight, Check, CircleAlert, LoaderCircle } from "lucide-react";
+import { ArrowRight, CalendarCheck, Check, ChevronDown, CircleAlert, LoaderCircle, Mail } from "lucide-react";
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { flushSync } from "react-dom";
 import { Button } from "@/components/ui/Button";
@@ -10,12 +10,13 @@ import {
   FILL_MS_FIELD,
   inquirySchema,
   normalizeInstagram,
+  normalizeWebsite,
   type InquiryField,
   type InquiryResponse,
 } from "@/lib/inquiry-schema";
 import { site } from "@/data/site";
-import { inquiryBusinessType, inquiryFallback } from "@/data/experience";
-import { SELECT_SERVICE_EVENT } from "@/lib/select-service";
+import { inquiryForm } from "@/data/contact";
+import { SELECT_SERVICE_EVENT, SELECT_START_EVENT } from "@/lib/select-service";
 import { arabicServices } from "@/data/arabic";
 
 type TextField = Exclude<InquiryField, "services">;
@@ -24,8 +25,24 @@ type Errors = Partial<Record<InquiryField, string>>;
 type Status = "idle" | "submitting" | "success";
 
 const MESSAGE_MAX = 3000;
-const FIELD_ORDER: InquiryField[] = ["fullName", "businessType", "instagram", "email", "services", "message"];
-const EMPTY: Values = { fullName: "", businessType: "", instagram: "", email: "", services: [], message: "" };
+// Order errors are announced and focused in: the order fields appear on screen.
+const FIELD_ORDER: InquiryField[] = ["start", "fullName", "email", "phone", "company", "services", "message", "website", "businessType", "instagram", "budget"];
+// Optional fields tucked into "Add business details", opened automatically when one has an error.
+const DETAIL_FIELDS: InquiryField[] = ["website", "businessType", "instagram", "budget"];
+const DEFAULT_START = inquiryForm.startOptions[0].id;
+const EMPTY: Values = {
+  start: DEFAULT_START,
+  fullName: "",
+  email: "",
+  phone: "",
+  company: "",
+  website: "",
+  businessType: "",
+  instagram: "",
+  budget: "",
+  services: [],
+  message: "",
+};
 
 const isEmpty = (v: string | string[]) => (Array.isArray(v) ? v.length === 0 : !v);
 
@@ -38,7 +55,6 @@ function toggleService(current: string[], id: string, on: boolean): string[] {
   const rest = current.filter((s) => s !== id && s !== NOT_SURE_ID);
   return on ? [...rest, id] : rest;
 }
-const GENERIC_ERROR = "Something went wrong while sending. Please try again, or reach out on Instagram.";
 
 function validate(values: Values): Errors {
   const result = inquirySchema.safeParse(values);
@@ -74,17 +90,20 @@ const accentDot: Record<ServiceAccent, string> = {
   lilac: "bg-lilac",
 };
 
-// One service choice as a pill: a real checkbox (keyboard, screen readers) under a styled label.
+// One choice as a pill: a real checkbox or radio (keyboard, screen readers) under a styled label.
 const chip =
   "group/chip relative inline-flex min-h-11 max-w-full cursor-pointer items-center gap-2.5 rounded-full bg-field py-2 pr-4 pl-3 " +
   "text-start text-[0.95rem] leading-normal text-ink ring-1 ring-inset ring-ink/60 " +
   "transition-[background-color,box-shadow,transform] duration-300 ease-(--ease-out-quart) " +
   "has-disabled:cursor-wait has-disabled:opacity-70 hover:ring-ink/60 active:scale-[0.97] has-checked:ring-ink has-focus-visible:ring-2 has-focus-visible:ring-pink-deep has-focus-visible:shadow-halo";
 
+const GENERIC_ERROR = "Something went wrong while sending. Please try again, or reach out on Instagram.";
+
 const arabicErrors: Record<string, string> = {
   "Please enter your full name.": "يرجى إدخال الاسم الكامل.",
   "That name is a little long — 100 characters max.": "الاسم طويل، الحد الأقصى 100 حرف.",
-  "Please keep the business type under 120 characters.": "يرجى ألا يزيد نوع النشاط عن 120 حرفًا.",
+  "Please keep the industry under 120 characters.": "يرجى ألا يزيد المجال عن 120 حرفًا.",
+  "Please keep the company name under 120 characters.": "يرجى ألا يزيد اسم الشركة عن 120 حرفًا.",
   "Use letters, numbers, periods or underscores (max 30).": "استخدمي حروفًا إنجليزية أو أرقامًا أو نقاطًا أو شرطات سفلية، بحد أقصى 30 حرفًا.",
   "Please enter your email address.": "يرجى إدخال البريد الإلكتروني.",
   "That email is too long.": "البريد الإلكتروني طويل جدًا.",
@@ -92,13 +111,99 @@ const arabicErrors: Record<string, string> = {
   "Please choose from the listed services.": "يرجى اختيار خدمة من القائمة.",
   "Please choose at least one service.": "يرجى اختيار خدمة واحدة على الأقل.",
   "Please keep it under 3000 characters.": "يرجى ألا تتجاوز التفاصيل 3000 حرف.",
+  "Please enter a valid phone or WhatsApp number, like +20 100 123 4567.": "يرجى إدخال رقم هاتف أو واتساب صحيح، مثل ‎+20 100 123 4567.",
+  "Please enter a valid website address, like example.com.": "يرجى إدخال رابط موقع صحيح، مثل example.com.",
+  "Please keep the website address under 200 characters.": "يرجى ألا يزيد رابط الموقع عن 200 حرف.",
+  "Please choose a budget from the list.": "يرجى اختيار الميزانية من القائمة.",
+  "Please choose how you'd like to start.": "يرجى اختيار طريقة البدء.",
+};
+
+// Interface words for each language. Business copy (options, placeholders) lives in src/data/contact.ts.
+const COPY = {
+  en: {
+    letterhead: "Dear Nat,",
+    replyNote: "I reply by email",
+    start: "How would you like to start?",
+    startOptions: Object.fromEntries(inquiryForm.startOptions.map((o) => [o.id, o.label])) as Record<string, string>,
+    fullName: "Full name",
+    email: "Email address",
+    phone: "Phone / WhatsApp",
+    company: "Company or brand name",
+    services: "Services interested in",
+    chooseAny: "(choose any)",
+    notSure: NOT_SURE_TITLE,
+    message: "Business goals / project brief",
+    messagePlaceholder: inquiryForm.goalsPlaceholder,
+    details: "Add business details",
+    detailsHint: "Website, industry, Instagram and budget help me prepare.",
+    website: "Website",
+    industry: "Industry",
+    industryPlaceholder: inquiryForm.industryPlaceholder,
+    instagram: "Instagram username",
+    budget: "Monthly marketing budget",
+    budgetPlaceholder: "Choose a range",
+    budgetOptions: Object.fromEntries(inquiryForm.budgetOptions.map((o) => [o.id, o.label])) as Record<string, string>,
+    optional: "(optional)",
+    required: "Required fields",
+    send: "Send inquiry",
+    sending: "Sending…",
+    notSent: "Your inquiry wasn't sent.",
+    instagramCta: `Message ${site.instagram.handle} on Instagram`,
+    newTab: " (opens in a new tab)",
+    characters: " characters",
+    fallback: inquiryForm.fallback,
+    sendingAnnouncement: "Sending your inquiry…",
+    checkFields: (n: number) => (n === 1 ? "One field needs your attention." : `${n} fields need your attention.`),
+    serviceSelected: (title: string) => `Service selected: ${title}.`,
+    startSelected: (title: string) => `Selected: ${title}.`,
+  },
+  ar: {
+    letterhead: "عزيزتي نات،",
+    replyNote: "سأرد عبر البريد الإلكتروني",
+    start: "كيف تفضلين البدء؟",
+    startOptions: { call: "حجز مكالمة تعارف مجانية", email: "الرد عبر البريد أولًا" } as Record<string, string>,
+    fullName: "الاسم الكامل",
+    email: "البريد الإلكتروني",
+    phone: "الهاتف / واتساب",
+    company: "اسم الشركة أو العلامة",
+    services: "الخدمات التي تهمك",
+    chooseAny: "(يمكن اختيار أكثر من خدمة)",
+    notSure: "لست متأكدة بعد، ساعديني في الاختيار",
+    message: "أهداف العمل / وصف المشروع",
+    messagePlaceholder: "ما الذي تريدين تحقيقه، ومتى؟ وهل جربتِ شيئًا من قبل؟",
+    details: "إضافة تفاصيل عن نشاطك",
+    detailsHint: "الموقع والمجال وإنستغرام والميزانية تساعدني على الاستعداد.",
+    website: "الموقع الإلكتروني",
+    industry: "المجال",
+    industryPlaceholder: "مثال: تجميل، أغذية، تدريب، تجارة",
+    instagram: "اسم المستخدم على إنستغرام",
+    budget: "ميزانية التسويق الشهرية",
+    budgetPlaceholder: "اختاري نطاقًا",
+    budgetOptions: Object.fromEntries(inquiryForm.budgetOptions.map((o) => [o.id, o.id === "not-sure" ? "لست متأكدة بعد" : o.label])) as Record<string, string>,
+    optional: "(اختياري)",
+    required: "حقول مطلوبة",
+    send: "إرسال الاستفسار",
+    sending: "جارٍ الإرسال…",
+    notSent: "لم يُرسل استفسارك.",
+    instagramCta: "راسليني على إنستغرام",
+    newTab: " (يفتح في نافذة جديدة)",
+    characters: " حرف",
+    fallback: "للتواصل، يرجى مراسلتي عبر إنستغرام.",
+    sendingAnnouncement: "جارٍ إرسال استفسارك…",
+    checkFields: () => "يرجى مراجعة الحقول المشار إليها.",
+    serviceSelected: (title: string) => `تم اختيار الخدمة: ${title}.`,
+    startSelected: (title: string) => `تم الاختيار: ${title}.`,
+  },
 };
 
 export function InquiryForm({ locale = "en" }: { locale?: "en" | "ar" }) {
   const ar = locale === "ar";
-  const localizeErrors = (input: Errors): Errors => ar ? Object.fromEntries(Object.entries(input).map(([field, message]) => [field, arabicErrors[message] ?? "يرجى مراجعة هذا الحقل."])) : input;
+  const t = COPY[locale];
+  const localizeErrors = (input: Errors): Errors => ar ? Object.fromEntries(Object.entries(input).map(([field, message]) => [field, arabicErrors[message as string] ?? "يرجى مراجعة هذا الحقل."])) : input;
   const uid = useId();
   const id = (field: string) => `${uid}-${field}`;
+  const serviceName = (serviceId: string) =>
+    serviceId === NOT_SURE_ID ? t.notSure : ar ? arabicServices[serviceId]?.title ?? getServiceTitle(serviceId) : getServiceTitle(serviceId);
 
   const [values, setValues] = useState<Values>(EMPTY);
   const [errors, setErrors] = useState<Errors>({});
@@ -106,8 +211,9 @@ export function InquiryForm({ locale = "en" }: { locale?: "en" | "ar" }) {
   const [status, setStatus] = useState<Status>("idle");
   const [serverError, setServerError] = useState<string | null>(null);
   const [announcement, setAnnouncement] = useState("");
-  // Brief highlight on the chip an "Inquire" button elsewhere just added.
-  const [serviceFlash, setServiceFlash] = useState<string | null>(null);
+  const [detailsOpen, setDetailsOpen] = useState(false);
+  // Brief highlight on the choice a button elsewhere just made.
+  const [flash, setFlash] = useState<string | null>(null);
 
   const formRef = useRef<HTMLFormElement>(null);
   const honeypotRef = useRef<HTMLInputElement>(null);
@@ -125,32 +231,49 @@ export function InquiryForm({ locale = "en" }: { locale?: "en" | "ar" }) {
     setStatus("idle");
   }
 
-  // "Inquire" buttons elsewhere on the page add their service to the selection.
+  // Buttons elsewhere on the page preset the form: "Inquire" adds a service, call/inquiry buttons pick how to start.
   useEffect(() => {
-    function onSelect(event: Event) {
-      if (inFlight.current) return;
-      const serviceId = (event as CustomEvent<string>).detail;
-      const title = getServiceTitle(serviceId);
-      if (!title) return;
+    function reopen() {
       setStatus((s) => {
         if (s !== "success") return s;
         startedAt.current = performance.now();
         return "idle";
       });
+    }
+    function onSelect(event: Event) {
+      if (inFlight.current) return;
+      const serviceId = (event as CustomEvent<string>).detail;
+      const title = serviceName(serviceId);
+      if (!title) return;
+      reopen();
       setValues((v) => ({ ...v, services: toggleService(v.services, serviceId, true) }));
       setErrors((e) => ({ ...e, services: undefined }));
-      setAnnouncement(ar ? `تم اختيار الخدمة: ${arabicServices[serviceId]?.title ?? "ساعديني في الاختيار"}.` : `Service selected: ${title}.`);
-      setServiceFlash(serviceId);
+      setAnnouncement(t.serviceSelected(title));
+      setFlash(serviceId);
+    }
+    function onStart(event: Event) {
+      if (inFlight.current) return;
+      const option = (event as CustomEvent<string>).detail;
+      if (!(option in t.startOptions)) return;
+      reopen();
+      setValues((v) => ({ ...v, start: option }));
+      setAnnouncement(t.startSelected(t.startOptions[option]));
+      setFlash(`start-${option}`);
     }
     window.addEventListener(SELECT_SERVICE_EVENT, onSelect);
-    return () => window.removeEventListener(SELECT_SERVICE_EVENT, onSelect);
+    window.addEventListener(SELECT_START_EVENT, onStart);
+    return () => {
+      window.removeEventListener(SELECT_SERVICE_EVENT, onSelect);
+      window.removeEventListener(SELECT_START_EVENT, onStart);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- copy only changes with the locale
   }, [ar]);
 
   useEffect(() => {
-    if (!serviceFlash) return;
-    const t = window.setTimeout(() => setServiceFlash(null), 1800);
-    return () => window.clearTimeout(t);
-  }, [serviceFlash]);
+    if (!flash) return;
+    const timer = window.setTimeout(() => setFlash(null), 1800);
+    return () => window.clearTimeout(timer);
+  }, [flash]);
 
   function commit(field: InquiryField, next: Values) {
     setValues(next);
@@ -162,19 +285,20 @@ export function InquiryForm({ locale = "en" }: { locale?: "en" | "ar" }) {
     commit(field, { ...values, [field]: value });
   }
 
-  function pickService(id: string, on: boolean) {
-    commit("services", { ...values, services: toggleService(values.services, id, on) });
+  function pickService(serviceId: string, on: boolean) {
+    commit("services", { ...values, services: toggleService(values.services, serviceId, on) });
   }
 
   function blur(field: InquiryField) {
-    setTouched((t) => ({ ...t, [field]: true }));
-    // Show a pasted profile link as the plain handle it will be sent as.
-    if (field === "instagram" && values.instagram) {
-      const handle = normalizeInstagram(values.instagram);
-      if (handle !== values.instagram) {
-        const next = { ...values, instagram: handle };
+    setTouched((s) => ({ ...s, [field]: true }));
+    // Show pasted links in the form they will be sent as.
+    const normalize = field === "instagram" ? normalizeInstagram : field === "website" ? normalizeWebsite : null;
+    if (normalize && values[field]) {
+      const clean = normalize(values[field] as string);
+      if (clean !== values[field]) {
+        const next = { ...values, [field]: clean };
         setValues(next);
-        setErrors((e) => ({ ...e, instagram: localizeErrors(validate(next)).instagram }));
+        setErrors((e) => ({ ...e, [field]: localizeErrors(validate(next))[field] }));
         return;
       }
     }
@@ -192,12 +316,16 @@ export function InquiryForm({ locale = "en" }: { locale?: "en" | "ar" }) {
   }
 
   function showErrors(next: Errors) {
+    // Open the details group first if a field inside it needs attention.
+    const openDetails = DETAIL_FIELDS.some((f) => next[f]);
     // Render the messages before focusing so aria-describedby is already wired up.
-    flushSync(() => setErrors(localizeErrors(next)));
+    flushSync(() => {
+      setErrors(localizeErrors(next));
+      if (openDetails) setDetailsOpen(true);
+    });
     const first = FIELD_ORDER.find((f) => next[f]);
     if (first) {
-      const count = FIELD_ORDER.filter((f) => next[f]).length;
-      setAnnouncement(ar ? "يرجى مراجعة الحقول المشار إليها." : count === 1 ? "One field needs your attention." : `${count} fields need your attention.`);
+      setAnnouncement(t.checkFields(FIELD_ORDER.filter((f) => next[f]).length));
       focusField(first);
     }
   }
@@ -215,10 +343,22 @@ export function InquiryForm({ locale = "en" }: { locale?: "en" | "ar" }) {
 
     inFlight.current = true;
     setStatus("submitting");
-    setAnnouncement(ar ? "جارٍ إرسال استفسارك…" : "Sending your inquiry…");
+    setAnnouncement(t.sendingAnnouncement);
+
+    // Demo mode (contact.ts): nothing leaves the browser, and the success panel says so.
+    if (inquiryForm.mode === "demo") {
+      await new Promise((resolve) => setTimeout(resolve, 700));
+      inFlight.current = false;
+      setValues(EMPTY);
+      setErrors({});
+      setTouched({});
+      setAnnouncement("");
+      setStatus("success");
+      return;
+    }
 
     try {
-      const res = await fetch("/api/inquiry", {
+      const res = await fetch(inquiryForm.endpoint, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -241,6 +381,7 @@ export function InquiryForm({ locale = "en" }: { locale?: "en" | "ar" }) {
         setValues(EMPTY);
         setErrors({});
         setTouched({});
+        setDetailsOpen(false);
         setAnnouncement("");
         setStatus("success");
         return;
@@ -267,7 +408,7 @@ export function InquiryForm({ locale = "en" }: { locale?: "en" | "ar" }) {
   }
 
   if (status === "success") {
-    return <SuccessPanel onReset={startOver} ar={ar} />;
+    return <SuccessPanel onReset={startOver} ar={ar} demo={inquiryForm.mode === "demo"} />;
   }
 
   const submitting = status === "submitting";
@@ -282,19 +423,50 @@ export function InquiryForm({ locale = "en" }: { locale?: "en" | "ar" }) {
       </p>
     ) : null;
 
+  const optional = <span className="font-normal text-ink-soft">{t.optional}</span>;
+
+  /** A single-line text input with its label and error. */
+  const textField = (
+    field: TextField,
+    text: string,
+    props: React.InputHTMLAttributes<HTMLInputElement> & { requiredField?: boolean } = {},
+  ) => {
+    const { requiredField, className, ...rest } = props;
+    return (
+      <div>
+        <label htmlFor={id(field)} className={label}>
+          {text} {requiredField ? <Req ar={ar} /> : optional}
+        </label>
+        <input
+          id={id(field)}
+          name={field}
+          disabled={submitting}
+          type="text"
+          aria-required={requiredField || undefined}
+          aria-invalid={!!errors[field]}
+          aria-describedby={described(field)}
+          value={values[field]}
+          onChange={(e) => update(field, e.target.value)}
+          onBlur={() => blur(field)}
+          className={`${control} h-13 px-4 ${className ?? ""}`}
+          {...rest}
+        />
+        {errorText(field)}
+      </div>
+    );
+  };
+
   return (
     <>
     {/* Letterhead: the visitor's reply opens like a letter. */}
     <div className="mb-8 flex items-end justify-between gap-4 border-b border-ink/10 pb-5">
-      <p className="font-display text-2xl leading-none font-light tracking-tight text-ink sm:text-3xl">
-        {ar ? "عزيزتي نات،" : "Dear Nat,"}
-      </p>
-      <p className="text-sm text-ink-soft">{ar ? "سأرد عبر البريد الإلكتروني" : "I reply by email"}</p>
+      <p className="font-display text-2xl leading-none font-light tracking-tight text-ink sm:text-3xl">{t.letterhead}</p>
+      <p className="text-sm text-ink-soft">{t.replyNote}</p>
     </div>
     <noscript>
       <style>{`#inquiry form{display:none}`}</style>
       <p className="mb-6 text-base leading-relaxed text-ink-soft">
-        {ar ? "للتواصل، يرجى مراسلتي عبر إنستغرام." : inquiryFallback}{" "}
+        {t.fallback}{" "}
         <a href={site.instagram.url} className="inline-flex min-h-11 items-center font-medium text-ink underline underline-offset-4">{site.instagram.handle}</a>
       </p>
     </noscript>
@@ -302,7 +474,7 @@ export function InquiryForm({ locale = "en" }: { locale?: "en" | "ar" }) {
     <form
       ref={formRef}
       method="post"
-      action="/api/inquiry"
+      action={inquiryForm.endpoint}
       noValidate
       onSubmit={onSubmit}
       aria-busy={submitting}
@@ -319,7 +491,7 @@ export function InquiryForm({ locale = "en" }: { locale?: "en" | "ar" }) {
         >
           <CircleAlert aria-hidden className="mt-0.5 size-5 shrink-0 text-pink-deep" />
           <div>
-            <p className="font-medium">{ar ? "لم يُرسل استفسارك." : "Your inquiry wasn't sent."}</p>
+            <p className="font-medium">{t.notSent}</p>
             <p className="text-ink-soft">{serverError}</p>
             <a
               href={site.instagram.url}
@@ -327,8 +499,8 @@ export function InquiryForm({ locale = "en" }: { locale?: "en" | "ar" }) {
               rel="noopener noreferrer"
               className="mt-1 inline-flex min-h-11 items-center font-medium text-ink underline decoration-ink/30 underline-offset-4 hover:text-pink-deep"
             >
-              {ar ? "راسليني على إنستغرام" : `Message ${site.instagram.handle} on Instagram`}
-              <span className="sr-only">{ar ? " (يفتح في نافذة جديدة)" : " (opens in a new tab)"}</span>
+              {t.instagramCta}
+              <span className="sr-only">{t.newTab}</span>
             </a>
           </div>
         </div>
@@ -348,114 +520,58 @@ export function InquiryForm({ locale = "en" }: { locale?: "en" | "ar" }) {
         />
       </div>
 
-      <div data-field>
-        <label htmlFor={id("fullName")} className={label}>
-          {ar ? "الاسم الكامل" : "Full name"} <Req ar={ar} />
-        </label>
-        <input
-          id={id("fullName")}
-          name="fullName"
-          disabled={submitting}
-          type="text"
-          autoComplete="name"
-          aria-required
-          aria-invalid={!!errors.fullName}
-          aria-describedby={described("fullName")}
-          value={values.fullName}
-          onChange={(e) => update("fullName", e.target.value)}
-          onBlur={() => blur("fullName")}
-          className={`${control} h-13 px-4`}
-        />
-        {errorText("fullName")}
-      </div>
+      {/* How to start: set by "Book a Free Discovery Call" / "Send an Inquiry" buttons too. */}
+      <fieldset data-field>
+        <legend className={label}>{t.start}</legend>
+        <div className="grid gap-2.5 sm:grid-cols-2">
+          {inquiryForm.startOptions.map((option) => (
+            <label
+              key={option.id}
+              className={`${chip} rounded-2xl py-3 has-checked:bg-butter ${flash === `start-${option.id}` ? "ring-2 ring-pink-deep shadow-halo" : ""}`}
+            >
+              <input
+                type="radio"
+                name="start"
+                value={option.id}
+                disabled={submitting}
+                checked={values.start === option.id}
+                onChange={() => update("start", option.id)}
+                className="peer sr-only"
+              />
+              {option.id === "call" ? (
+                <CalendarCheck aria-hidden className="size-5 shrink-0 text-ink" />
+              ) : (
+                <Mail aria-hidden className="size-5 shrink-0 text-ink" />
+              )}
+              <span className="min-w-0 font-medium break-words">{t.startOptions[option.id]}</span>
+            </label>
+          ))}
+        </div>
+      </fieldset>
 
-      <div data-field>
-        <label htmlFor={id("businessType")} className={label}>
-          {ar ? "نوع النشاط / المجال" : inquiryBusinessType.label} <span className="font-normal text-ink-soft">{ar ? "(اختياري)" : "(optional)"}</span>
-        </label>
-        <input
-          id={id("businessType")}
-          name="businessType"
-          disabled={submitting}
-          type="text"
-          autoComplete="off"
-          placeholder={ar ? "مثال: تجارة، أغذية، علامة شخصية" : inquiryBusinessType.placeholder}
-          aria-invalid={!!errors.businessType}
-          aria-describedby={described("businessType")}
-          value={values.businessType}
-          onChange={(e) => update("businessType", e.target.value)}
-          onBlur={() => blur("businessType")}
-          className={`${control} h-13 px-4`}
-        />
-        {errorText("businessType")}
+      <div data-field className="grid gap-6 sm:grid-cols-2">
+        {textField("fullName", t.fullName, { autoComplete: "name", requiredField: true })}
+        {textField("email", t.email, {
+          type: "email",
+          dir: "ltr",
+          inputMode: "email",
+          autoComplete: "email",
+          autoCapitalize: "off",
+          spellCheck: false,
+          placeholder: "you@example.com",
+          requiredField: true,
+        })}
       </div>
 
       <div data-field className="grid gap-6 sm:grid-cols-2">
-        <div>
-          <label htmlFor={id("instagram")} className={label}>
-            {ar ? "اسم المستخدم على إنستغرام" : "Instagram username"} <span className="font-normal text-ink-soft">{ar ? "(اختياري)" : "(optional)"}</span>
-          </label>
-          <div className="relative">
-            <span
-              aria-hidden
-              className="pointer-events-none absolute inset-y-0 left-4 flex items-center text-base text-ink-soft"
-            >
-              @
-            </span>
-            <input
-              id={id("instagram")}
-              dir="ltr"
-              name="instagram"
-              disabled={submitting}
-              type="text"
-              inputMode="text"
-              autoComplete="off"
-              autoCapitalize="off"
-              autoCorrect="off"
-              spellCheck={false}
-              placeholder="yourhandle"
-              aria-invalid={!!errors.instagram}
-              aria-describedby={described("instagram")}
-              value={values.instagram}
-              onChange={(e) => update("instagram", e.target.value.replace(/^@+/, ""))}
-              onBlur={() => blur("instagram")}
-              className={`${control} h-13 pr-4 pl-9`}
-            />
-          </div>
-          {errorText("instagram")}
-        </div>
-
-        <div>
-          <label htmlFor={id("email")} className={label}>
-            {ar ? "البريد الإلكتروني" : "Email address"} <Req ar={ar} />
-          </label>
-          <input
-            id={id("email")}
-            dir="ltr"
-            name="email"
-            disabled={submitting}
-            type="email"
-            inputMode="email"
-            autoComplete="email"
-            autoCapitalize="off"
-            spellCheck={false}
-            placeholder="you@example.com"
-            aria-required
-            aria-invalid={!!errors.email}
-            aria-describedby={described("email")}
-            value={values.email}
-            onChange={(e) => update("email", e.target.value)}
-            onBlur={() => blur("email")}
-            className={`${control} h-13 px-4`}
-          />
-          {errorText("email")}
-        </div>
+        {textField("phone", t.phone, { type: "tel", dir: "ltr", inputMode: "tel", autoComplete: "tel", placeholder: "+20 100 123 4567" })}
+        {textField("company", t.company, { autoComplete: "organization" })}
       </div>
 
       {/* Every choice visible at once: one tap on a phone, no dropdown to open. */}
       <div data-field>
         <p id={id("services-legend")} className={label}>
-          {ar ? "الخدمات التي تهمك" : "Services interested in"} <Req ar={ar} /> <span className="font-normal text-ink-soft">{ar ? "(يمكن اختيار أكثر من خدمة)" : "(choose any)"}</span>
+          {t.services} <Req ar={ar} /> <span className="font-normal text-ink-soft">{t.chooseAny}</span>
         </p>
         <div
           role="group"
@@ -463,14 +579,12 @@ export function InquiryForm({ locale = "en" }: { locale?: "en" | "ar" }) {
           aria-describedby={described("services")}
           className="flex flex-wrap gap-2.5"
         >
-          {[...services.map((s) => ({ id: s.id, title: ar ? arabicServices[s.id].title : s.title, dot: accentDot[s.accent], on: accentChecked[s.accent] })),
-            { id: NOT_SURE_ID, title: ar ? "لست متأكدة بعد، ساعديني في الاختيار" : NOT_SURE_TITLE, dot: "bg-transparent ring-1 ring-inset ring-ink/40", on: "has-checked:bg-paper" },
+          {[...services.map((s) => ({ id: s.id, title: serviceName(s.id) ?? s.title, dot: accentDot[s.accent], on: accentChecked[s.accent] })),
+            { id: NOT_SURE_ID, title: t.notSure, dot: "bg-transparent ring-1 ring-inset ring-ink/40", on: "has-checked:bg-paper" },
           ].map((choice) => (
             <label
               key={choice.id}
-              className={`${chip} ${choice.on} ${
-                serviceFlash === choice.id ? "ring-2 ring-pink-deep shadow-halo" : ""
-              }`}
+              className={`${chip} ${choice.on} ${flash === choice.id ? "ring-2 ring-pink-deep shadow-halo" : ""}`}
             >
               <input
                 type="checkbox"
@@ -499,7 +613,7 @@ export function InquiryForm({ locale = "en" }: { locale?: "en" | "ar" }) {
       <div data-field>
         <div className="mb-2 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-2">
           <label htmlFor={id("message")} className="block text-sm font-medium text-ink">
-            {ar ? "تفاصيل المشروع" : "Project details"} <span className="font-normal text-ink-soft">{ar ? "(اختياري)" : "(optional)"}</span>
+            {t.message} {optional}
           </label>
           <span
             id={id("message-count")}
@@ -508,7 +622,7 @@ export function InquiryForm({ locale = "en" }: { locale?: "en" | "ar" }) {
             }`}
           >
             {values.message.length.toLocaleString("en-US")} / {MESSAGE_MAX.toLocaleString("en-US")}
-            <span className="sr-only">{ar ? " حرف" : " characters"}</span>
+            <span className="sr-only">{t.characters}</span>
           </span>
         </div>
         <textarea
@@ -516,7 +630,7 @@ export function InquiryForm({ locale = "en" }: { locale?: "en" | "ar" }) {
           name="message"
           disabled={submitting}
           rows={5}
-          placeholder={ar ? "أخبريني قليلًا عن علامتك وأهدافك والجدول الزمني." : "Tell me a little about your brand, goals and timeline."}
+          placeholder={t.messagePlaceholder}
           aria-invalid={!!errors.message}
           aria-describedby={described("message", id("message-count"))}
           value={values.message}
@@ -527,19 +641,103 @@ export function InquiryForm({ locale = "en" }: { locale?: "en" | "ar" }) {
         {errorText("message")}
       </div>
 
+      {/* Optional qualification details, folded away to keep the first impression short. */}
+      <details
+        data-field
+        open={detailsOpen}
+        onToggle={(e) => setDetailsOpen((e.currentTarget as HTMLDetailsElement).open)}
+        className="group/details rounded-2xl bg-paper/60 ring-1 ring-ink/10"
+      >
+        <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 px-4 py-3 marker:content-none [&::-webkit-details-marker]:hidden">
+          <span>
+            <span className="block text-sm font-medium text-ink">
+              {t.details} {optional}
+            </span>
+            <span className="mt-0.5 block text-xs text-ink-soft">{t.detailsHint}</span>
+          </span>
+          <ChevronDown aria-hidden className="size-5 shrink-0 text-pink-deep transition-transform duration-300 group-open/details:rotate-180" />
+        </summary>
+        <div className="grid gap-6 px-4 pt-2 pb-5 sm:grid-cols-2">
+          {textField("website", t.website, {
+            type: "url",
+            dir: "ltr",
+            inputMode: "url",
+            autoComplete: "url",
+            autoCapitalize: "off",
+            spellCheck: false,
+            placeholder: "example.com",
+          })}
+          {textField("businessType", t.industry, { autoComplete: "off", placeholder: t.industryPlaceholder })}
+          <div>
+            <label htmlFor={id("instagram")} className={label}>
+              {t.instagram} {optional}
+            </label>
+            <div className="relative" dir="ltr">
+              <span aria-hidden className="pointer-events-none absolute inset-y-0 left-4 flex items-center text-base text-ink-soft">
+                @
+              </span>
+              <input
+                id={id("instagram")}
+                name="instagram"
+                disabled={submitting}
+                type="text"
+                inputMode="text"
+                autoComplete="off"
+                autoCapitalize="off"
+                autoCorrect="off"
+                spellCheck={false}
+                placeholder="yourhandle"
+                aria-invalid={!!errors.instagram}
+                aria-describedby={described("instagram")}
+                value={values.instagram}
+                onChange={(e) => update("instagram", e.target.value.replace(/^@+/, ""))}
+                onBlur={() => blur("instagram")}
+                className={`${control} h-13 pr-4 pl-9`}
+              />
+            </div>
+            {errorText("instagram")}
+          </div>
+          <div>
+            <label htmlFor={id("budget")} className={label}>
+              {t.budget} {optional}
+            </label>
+            <select
+              id={id("budget")}
+              name="budget"
+              disabled={submitting}
+              aria-invalid={!!errors.budget}
+              aria-describedby={described("budget")}
+              value={values.budget}
+              onChange={(e) => update("budget", e.target.value)}
+              onBlur={() => blur("budget")}
+              className={`${control} h-13 appearance-none bg-[length:1.1rem] bg-[position:right_1rem_center] bg-no-repeat px-4 pr-10 rtl:bg-[position:left_1rem_center] rtl:pr-4 rtl:pl-10 ${values.budget ? "" : "text-ink-soft"}`}
+              style={{ backgroundImage: "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23c13a68' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E\")" }}
+            >
+              <option value="">{t.budgetPlaceholder}</option>
+              {inquiryForm.budgetOptions.map((o) => (
+                <option key={o.id} value={o.id}>
+                  {t.budgetOptions[o.id]}
+                </option>
+              ))}
+            </select>
+            {errorText("budget")}
+          </div>
+        </div>
+      </details>
+
       <div data-field className="flex flex-col gap-4 pt-2 sm:flex-row sm:items-center sm:justify-between">
         <p className="text-xs text-ink-soft">
-          <span aria-hidden className="text-pink-deep">*</span> {ar ? "حقول مطلوبة" : "Required fields"}
+          <span aria-hidden className="text-pink-deep">*</span> {t.required}
         </p>
         <Button type="submit" disabled={submitting} className="w-full sm:w-auto">
           {submitting ? (
             <>
               <LoaderCircle aria-hidden className="size-4 animate-spin" />
-              {ar ? "جارٍ الإرسال…" : "Sending…"}
+              {t.sending}
             </>
           ) : (
             <>
-              {ar ? "إرسال الاستفسار" : "Send inquiry"}
+              {t.send}
               <ArrowRight
                 aria-hidden
                 className={`size-4 transition-transform duration-300 ease-(--ease-out-quart) ${ar ? "rotate-180 group-hover:-translate-x-0.5" : "group-hover:translate-x-0.5"}`}
@@ -564,7 +762,7 @@ function Req({ ar }: { ar: boolean }) {
   );
 }
 
-function SuccessPanel({ onReset, ar }: { onReset: () => void; ar: boolean }) {
+function SuccessPanel({ onReset, ar, demo }: { onReset: () => void; ar: boolean; demo: boolean }) {
   const headingRef = useRef<HTMLHeadingElement>(null);
   const [drawn, setDrawn] = useState(false);
 
@@ -601,8 +799,15 @@ function SuccessPanel({ onReset, ar }: { onReset: () => void; ar: boolean }) {
         tabIndex={-1}
         className="mt-6 font-display text-2xl font-medium tracking-tight text-ink outline-none sm:text-3xl"
       >
-        {ar ? "شكرًا لك، تم إرسال استفسارك." : "Thank you, your inquiry is on its way."}
+        {demo ? (ar ? "وضع العرض: لم يُرسل أي شيء." : "Demo mode: your inquiry was not sent.") : ar ? "شكرًا لك، تم إرسال استفسارك." : "Thank you, your inquiry is on its way."}
       </h3>
+      {demo ? (
+        <p className="mt-3 max-w-sm text-sm leading-relaxed text-ink-soft">
+          {ar
+            ? "هذا النموذج في وضع العرض، لذلك لم تصل رسالتك إلى نات. تواصلي عبر إنستغرام."
+            : "This form is in preview mode, so nothing reached Nat. Please get in touch on Instagram instead."}
+        </p>
+      ) : null}
       <p className="mt-3 max-w-sm text-base leading-relaxed text-ink-soft">
         {ar ? "سأرد على بريدك الإلكتروني. يمكنك أيضًا التواصل معي على " : "I'll reply to the email address you shared. Meanwhile, say hello on "}
         <a

@@ -1,10 +1,9 @@
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight, Check } from "lucide-react";
 import { SignatureWrite } from "@/components/ui/SignatureWrite";
-import { NOT_SURE_ID, services, type ServiceAccent } from "@/data/services";
+import { Reveal } from "@/components/ui/Reveal";
+import { ServiceIcon } from "@/components/ui/ServiceIcon";
+import { NOT_SURE_ID, services, servicesSection, type ServiceAccent } from "@/data/services";
 import { InquireLink, SelectServiceButton } from "./InquireLink";
-import { ServiceRows } from "./ServiceRows";
-import { serviceDetails } from "@/data/experience";
-import { Disclosure } from "@/components/ui/Disclosure";
 
 // Static class names so Tailwind can see them.
 const accentSurface: Record<ServiceAccent, string> = {
@@ -15,8 +14,8 @@ const accentSurface: Record<ServiceAccent, string> = {
 };
 
 /**
- * Services as an editorial index: four ruled rows, 01 to 04. Every row's content is always
- * visible; on hover its pastel sheet rises behind it (transform only) and the arrow turns.
+ * Services as numbered stationery sheets, one pastel per service. Each card leads with the
+ * problem it solves, then what Nat does and what the client receives. Nothing is hover-only.
  */
 export function Services() {
   return (
@@ -28,78 +27,73 @@ export function Services() {
               id="services-title"
               className="font-display text-[clamp(2.4rem,6.5vw,5rem)] leading-[1.02] font-medium tracking-tight text-balance text-ink"
             >
-              Here&apos;s what we can work on{" "}
-              <SignatureWrite className="font-script font-normal text-pink">together</SignatureWrite>
+              {servicesSection.heading}{" "}
+              <SignatureWrite className="font-script font-normal text-pink">{servicesSection.headingScript}</SignatureWrite>
             </h2>
           </div>
           <div className="md:col-span-4 md:pb-3">
             <p className="max-w-sm text-base leading-relaxed text-ink-soft md:ml-auto">
-              Pick a starting point below, or several. Every project is scoped around you: we agree
-              the scope, deliverables, timing and price together before any work starts.
+              {servicesSection.intro}
             </p>
           </div>
         </div>
 
-        <ServiceRows>
+        <ol className="mt-14 grid gap-5 sm:mt-16 lg:grid-cols-2">
           {services.map((service, i) => (
-            <li key={service.id} data-row className="group/card relative isolate">
-              {/* The ink rule that draws in on scroll */}
-              <span
-                aria-hidden="true"
-                data-rule
-                className="absolute inset-x-0 top-0 h-px origin-left bg-ink/15"
-              />
-              {/* The pastel sheet that rises behind the row on hover */}
-              <span
-                aria-hidden="true"
-                className={`absolute inset-x-0 inset-y-2 -z-10 origin-bottom rounded-[1.75rem] transition-transform duration-700 ease-(--ease-out-expo) lg:scale-y-0 lg:group-hover/card:scale-y-100 lg:group-focus-within/card:scale-y-100 ${accentSurface[service.accent]}`}
-              />
-
-              <article className="grid gap-x-10 gap-y-4 px-5 py-9 sm:px-6 sm:py-11 lg:grid-cols-[minmax(0,7rem)_minmax(0,1.15fr)_minmax(0,1fr)_auto] lg:items-center lg:py-12">
-                <div data-rise className="flex items-center gap-4">
-                  <span
-                    aria-hidden="true"
-                    className={`grid size-20 place-items-center rounded-2xl font-display text-4xl leading-none font-light tracking-tight text-ink transition-transform duration-700 ease-(--ease-out-expo) group-hover/card:translate-x-2 sm:size-24 sm:text-[3.5rem] ${accentSurface[service.accent]}`}
-                  >
+            <Reveal as="li" key={service.id} delay={(i % 2) * 90} className="flex">
+              <article
+                aria-labelledby={`service-${service.id}`}
+                className={`flex w-full flex-col rounded-[1.75rem] p-6 sm:rounded-[2.25rem] sm:p-9 ${accentSurface[service.accent]}`}
+              >
+                <div className="flex items-center justify-between gap-4">
+                  <span aria-hidden="true" className="font-display text-5xl leading-none font-light tracking-tighter text-ink sm:text-6xl">
                     {String(i + 1).padStart(2, "0")}
+                  </span>
+                  <span className="grid size-12 place-items-center rounded-full bg-cream/70 text-ink ring-1 ring-ink/10">
+                    <ServiceIcon name={service.icon} className="size-5" strokeWidth={1.6} />
                   </span>
                 </div>
 
-                <h3
-                  data-rise
-                  className="max-w-md font-display text-2xl leading-tight font-semibold tracking-tight text-balance text-ink sm:text-[1.9rem]"
-                >
+                <h3 id={`service-${service.id}`} className="mt-8 font-display text-2xl leading-tight font-semibold tracking-tight text-balance text-ink sm:text-[1.9rem]">
                   {service.title}
                 </h3>
+                <p className="mt-4 border-l-2 border-ink/30 pl-4 font-display text-lg leading-snug text-ink">
+                  <span className="sr-only">The problem: </span>
+                  {service.problem}
+                </p>
+                <p className="mt-4 text-base leading-relaxed text-ink-soft">{service.description}</p>
 
-                <div data-rise className="max-w-md text-base leading-relaxed text-ink-soft">
-                  <p>{service.description}</p>
-                  <div className="mt-5">
-                    <Disclosure title="Who it’s for & what you get">
-                      <p>{serviceDetails[service.id].fit}</p>
-                      <p className="mt-4 font-medium text-ink">What we can work on</p>
-                      <ul className="mt-2 list-disc space-y-2 pl-5">
-                        {serviceDetails[service.id].outcomes.map((outcome) => <li key={outcome}>{outcome}</li>)}
-                      </ul>
-                      <p className="mt-4 text-sm">Exact deliverables are agreed around your project.</p>
-                    </Disclosure>
-                  </div>
+                <div className="mt-6 border-t border-ink/15 pt-5">
+                  <p className="text-sm font-medium text-ink">What you get</p>
+                  <ul className="mt-3 grid gap-2 text-[0.95rem] text-ink sm:grid-cols-2">
+                    {service.deliverables.map((item) => (
+                      <li key={item} className="flex items-start gap-2">
+                        <Check aria-hidden="true" className="mt-1 size-4 shrink-0" strokeWidth={2.25} />
+                        {item}
+                      </li>
+                    ))}
+                  </ul>
                 </div>
 
-                <div data-rise className="pt-2 lg:pt-0">
+                <p className="mt-5 text-sm leading-relaxed text-ink-soft">
+                  <span className="font-medium text-ink">Best for: </span>
+                  {service.forWho}
+                </p>
+
+                <div className="mt-auto pt-7">
                   <InquireLink serviceId={service.id} serviceTitle={service.title} />
                 </div>
               </article>
-            </li>
+            </Reveal>
           ))}
-        </ServiceRows>
+        </ol>
 
         <div className="mt-14 flex flex-col items-start gap-6 sm:mt-16 sm:flex-row sm:items-center sm:justify-between">
           <p className="font-display text-2xl leading-snug font-light tracking-tight text-ink sm:text-3xl">
-            Not sure where to begin? <span className="text-ink-soft">Let&apos;s figure it out together.</span>
+            {servicesSection.notSure.lead} <span className="text-ink-soft">{servicesSection.notSure.rest}</span>
           </p>
           <SelectServiceButton serviceId={NOT_SURE_ID} className="shrink-0">
-            Help Me Choose
+            {servicesSection.notSure.cta}
             <ArrowUpRight
               aria-hidden="true"
               className="size-4 transition-transform duration-300 ease-(--ease-out-quart) group-hover:translate-x-0.5 group-hover:-translate-y-0.5"

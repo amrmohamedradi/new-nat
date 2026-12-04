@@ -71,7 +71,7 @@ describe("POST /api/inquiry", () => {
     const { POST } = await loadRoute();
     const res = await POST(post({ ...validBody, businessType: "  Food & drink  " }));
     expect(res.status).toBe(200);
-    expect(send.mock.calls[0][0].text).toContain("Business type / industry: Food & drink");
+    expect(send.mock.calls[0][0].text).toContain("Industry: Food & drink");
     expect(send.mock.calls[0][0].html).toContain("Food &amp; drink");
   });
 

@@ -4,16 +4,18 @@ import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Image from "next/image";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight, CalendarCheck } from "lucide-react";
 import { useEffect, useRef, useState, type MouseEvent } from "react";
 import { LinkButton } from "@/components/ui/Button";
+import { BookCallLink } from "@/components/ui/CtaLinks";
+import { navItems } from "@/lib/content";
 import { site } from "@/data/site";
-import { INQUIRY_ANCHOR } from "@/lib/select-service";
+import { INQUIRY_ANCHOR, selectStart } from "@/lib/select-service";
 import { InstagramIcon } from "./InstagramIcon";
 
 gsap.registerPlugin(useGSAP, ScrollTrigger);
 
-const SECTION_IDS = site.nav.map((item) => item.href.slice(1));
+const SECTION_IDS = navItems.map((item) => item.href.slice(1));
 
 /**
  * Fixed top bar: transparent over the hero, translucent cream once scrolled. It slides away
@@ -24,7 +26,7 @@ export function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const [tucked, setTucked] = useState(false);
   const [open, setOpen] = useState(false);
-  const [active, setActive] = useState<string>(SECTION_IDS[0]);
+  const [active, setActive] = useState<string>("");
   const headerRef = useRef<HTMLElement>(null);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const sheetRef = useRef<HTMLDivElement>(null);
@@ -169,7 +171,7 @@ export function Navbar() {
         </a>
 
         <ul className="hidden items-center gap-1 md:flex md:justify-self-center">
-          {site.nav.map((item) => {
+          {navItems.map((item) => {
             const isActive = active === item.href.slice(1);
             return (
               <li key={item.href}>
@@ -189,12 +191,10 @@ export function Navbar() {
 
         <div className="flex items-center justify-end gap-2 md:justify-self-end">
           <a href="/ar" lang="ar" className="rounded-full px-3 py-2 text-sm font-medium text-ink hover:bg-paper" aria-label="عرض الموقع باللغة العربية">العربية</a>
-          <LinkButton
-            href={`#${INQUIRY_ANCHOR}`}
-            className={`@max-xs/navigation:max-md:hidden max-md:h-11 max-md:px-4 max-md:text-sm ${open ? "max-md:hidden" : ""}`}
-          >
-            Work With Me
-          </LinkButton>
+          <BookCallLink
+            short
+            className={`@max-xs/navigation:max-md:hidden max-md:min-h-11 max-md:px-4 max-md:text-sm ${open ? "max-md:hidden" : ""}`}
+          />
 
           <button
             ref={menuButtonRef}
@@ -237,7 +237,7 @@ export function Navbar() {
       >
         <div className="flex min-h-full flex-col px-4 pt-8 pb-10">
           <ul className="flex flex-col">
-            {site.nav.map((item, i) => {
+            {navItems.map((item, i) => {
               const isActive = active === item.href.slice(1);
               return (
                 <li
@@ -266,14 +266,21 @@ export function Navbar() {
               {site.tagline.replace(/\s*Nat\.?$/, "")}{" "}
               <span className="font-script text-4xl leading-none font-normal text-pink">Nat.</span>
             </p>
-            <LinkButton
-              href={`#${INQUIRY_ANCHOR}`}
-              onClick={(e) => goTo(e, `#${INQUIRY_ANCHOR}`)}
-              className="w-full"
-            >
-              Work With Me
-              <ArrowUpRight aria-hidden="true" className="size-4" />
-            </LinkButton>
+            {site.cta.bookingUrl ? (
+              <BookCallLink className="w-full" />
+            ) : (
+              <LinkButton
+                href={`#${INQUIRY_ANCHOR}`}
+                onClick={(e) => {
+                  selectStart("call");
+                  goTo(e, `#${INQUIRY_ANCHOR}`);
+                }}
+                className="w-full"
+              >
+                <CalendarCheck aria-hidden="true" className="size-4" />
+                {site.cta.primary.label}
+              </LinkButton>
+            )}
             <a
               href={site.instagram.url}
               target="_blank"

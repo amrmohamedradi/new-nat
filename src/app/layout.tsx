@@ -1,15 +1,16 @@
 import type { Metadata, Viewport } from "next";
+import { hero } from "@/data/hero";
 import { site } from "@/data/site";
 import { arabic, body, display, script } from "./fonts";
 import "./globals.css";
 
-const title = "Nat. — Marketing & Branding";
-const description = `${site.tagline}. ${site.heroSubtitle}`;
+const title = "Nat. | Marketing Strategy & Branding for Personal Brands and Businesses";
+const description = hero.subtitle;
 
 // Favicon comes from the app/icon.svg file convention (pink script mark).
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
-  title,
+  title: { default: title, template: "%s | Nat." },
   description,
   applicationName: site.name,
   alternates: { canonical: "/", languages: { en: "/", ar: "/ar" } },

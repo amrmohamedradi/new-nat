@@ -1,17 +1,51 @@
-// Site-wide brand content. Edit here — components read from this file.
-// Source: marketinggwithnat-services.md (Instagram account details).
+// Site-wide settings and brand content. Components read from src/data only, so
+// editing these files changes the website without touching any component.
+//
+// Content map (one file per section):
+//   site.ts         brand, navigation, calls to action, section switches, demo switch
+//   hero.ts         headline, subtitle, trust points
+//   statistics.ts   trust bar: stats and client logos
+//   services.ts     services (also feeds the inquiry form)
+//   about.ts        Nat's introduction and "why work with me" benefits
+//   process.ts      how a project runs, step by step
+//   caseStudies.ts  case studies (home page cards and /work/[slug] pages)
+//   results.ts      results & performance metrics
+//   testimonials.ts client testimonials
+//   pricing.ts      engagement models and prices
+//   faqs.ts         questions and answers
+//   contact.ts      final call to action, contact options, form settings
+//   arabic.ts       Arabic copy for /ar
 
 export const site = {
   name: "Nat.",
-  heroHeadline: "Hello, this is Nat.",
   tagline: "Your vision with a touch of Nat",
-  // Draft intro — based on the account's stated focus (marketing & branding
-  // for personal brands). Nat should confirm or rewrite this line.
-  heroSubtitle:
-    "Brand strategy, online presence, identity & packaging, and brand events for personal brands and businesses ready to be seen.",
+
+  // DEMO SWITCH. Demo items (marked `demo: true` in the data files) are placeholders
+  // that show how a section looks: sample stats, logos, case studies, metrics and
+  // testimonials. They always carry a visible "Sample" label.
+  // Set this to `false` before launch: every demo item disappears, and a section with
+  // nothing real left in it hides itself. Replace demo items with verified content
+  // (and remove their `demo: true`) to show them again.
+  showDemoContent: true,
+
+  // Turn whole sections on or off. Navigation links follow these switches.
+  sections: {
+    trust: true,
+    services: true,
+    about: true,
+    process: true,
+    caseStudies: true,
+    results: true,
+    testimonials: true,
+    pricing: true,
+    faq: true,
+    finalCta: true,
+    stickyMobileCta: true,
+  },
+
   heroPhoto: {
     src: "/brand/nat-black-cutout.webp", // Source: black/_F7A4617.jpg; background removed without regenerating the portrait
-    alt: "Nat looking at the camera with arms crossed, wearing a black blazer",
+    alt: "Nat, marketing and branding consultant, standing with arms crossed in a black blazer",
     width: 1021,
     height: 1600,
   },
@@ -21,10 +55,35 @@ export const site = {
     handle: "@marketinggwithnat",
     url: "https://www.instagram.com/marketinggwithnat",
   },
+
+  // Calls to action used across the page.
+  cta: {
+    // "Free" is a promise: Nat must confirm she offers a free first call.
+    primary: { label: "Book a Free Discovery Call", short: "Book a Call" },
+    secondary: { label: "Explore Our Work" },
+    inquiry: { label: "Send an Inquiry" },
+    // Optional scheduling link (Calendly, Cal.com, Google appointment page...).
+    // Empty: the call buttons open the inquiry form with "Book a discovery call" chosen.
+    bookingUrl: "",
+  },
+
+  // Each link points at a section id; links to hidden sections are dropped (see src/lib/content.ts).
+  // The contact form is reached through the call-to-action buttons. `section: null` = always shown.
   nav: [
-    { label: "Home", href: "#home" },
-    { label: "Services", href: "#services" },
-    { label: "Approach", href: "#work" },
-    { label: "Contact", href: "#contact" },
-  ],
+    { label: "Services", href: "#services", section: "services" },
+    { label: "Work", href: "#work", section: "caseStudies" },
+    { label: "Process", href: "#process", section: "process" },
+    { label: "Pricing", href: "#pricing", section: "pricing" },
+    { label: "FAQ", href: "#faq", section: "faq" },
+  ] as readonly NavItem[],
+  // Added to the footer links.
+  contactLink: { label: "Contact", href: "#contact" },
 } as const;
+
+type NavItem = {
+  label: string;
+  href: `#${string}`;
+  section: "trust" | "services" | "about" | "process" | "caseStudies" | "results" | "testimonials" | "pricing" | "faq" | null;
+};
+
+export type SectionKey = keyof typeof site.sections;

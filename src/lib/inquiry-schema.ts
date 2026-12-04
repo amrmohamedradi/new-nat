@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { inquiryForm } from "@/data/contact";
 import { serviceChoiceIds } from "@/data/services";
 
 // Shared by the client form (instant feedback) and the API route (authoritative).
@@ -15,13 +16,56 @@ export function normalizeInstagram(value: string): string {
   return (fromUrl ? fromUrl[1] : v).replace(/^@+/, "");
 }
 
+const phonePattern = /^\+?[0-9\s().-]{7,20}$/;
+
+/** "example.com" and "www.example.com/page" become "https://…"; anything else is left for validation. */
+export function normalizeWebsite(value: string): string {
+  const v = value.trim();
+  if (!v) return "";
+  return /^https?:\/\//i.test(v) ? v : `https://${v}`;
+}
+
+function isWebsite(value: string) {
+  try {
+    const url = new URL(value);
+    return (url.protocol === "https:" || url.protocol === "http:") && /\.[a-z]{2,}$/i.test(url.hostname);
+  } catch {
+    return false;
+  }
+}
+
+const startIds = inquiryForm.startOptions.map((o) => o.id) as [string, ...string[]];
+const budgetIds = inquiryForm.budgetOptions.map((o) => o.id) as [string, ...string[]];
+
+/** Empty string or one of the listed ids (optional select fields). */
+const optionalChoice = (ids: [string, ...string[]], message: string) =>
+  z.string().trim().refine((v) => v === "" || ids.includes(v), message).optional().default("");
+
 export const inquirySchema = z.object({
+  // How the visitor wants to start: a discovery call or an email reply.
+  start: z.enum(startIds, { error: "Please choose how you'd like to start." }).optional().default(startIds[0]),
   fullName: z
     .string()
     .trim()
     .min(2, "Please enter your full name.")
     .max(100, "That name is a little long — 100 characters max."),
-  businessType: z.string().trim().max(120, "Please keep the business type under 120 characters.").optional().default(""),
+  phone: z
+    .string()
+    .trim()
+    .refine((v) => v === "" || phonePattern.test(v), "Please enter a valid phone or WhatsApp number, like +20 100 123 4567.")
+    .optional()
+    .default(""),
+  company: z.string().trim().max(120, "Please keep the company name under 120 characters.").optional().default(""),
+  website: z
+    .string()
+    .trim()
+    .max(200, "Please keep the website address under 200 characters.")
+    .transform(normalizeWebsite)
+    .refine((v) => v === "" || isWebsite(v), "Please enter a valid website address, like example.com.")
+    .optional()
+    .default(""),
+  businessType: z.string().trim().max(120, "Please keep the industry under 120 characters.").optional().default(""),
+  budget: optionalChoice(budgetIds, "Please choose a budget from the list."),
   instagram: z
     .string()
     .trim()

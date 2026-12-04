@@ -12,7 +12,7 @@ import { site } from "@/data/site";
 const title = "Nat. | التسويق وبناء العلامات";
 const description = "استراتيجية العلامة، والحضور الرقمي، والهوية والتغليف، وفعاليات العلامات، للعلامات الشخصية والأعمال المستعدة للظهور.";
 export const metadata: Metadata = {
-  title, description,
+  title: { absolute: title }, description,
   alternates: { canonical: "/ar", languages: { en: "/", ar: "/ar" } },
   openGraph: { type: "website", siteName: site.name, locale: "ar_AR", url: "/ar", title, description },
   twitter: { card: "summary_large_image", title, description },

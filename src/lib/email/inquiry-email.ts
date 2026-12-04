@@ -1,3 +1,4 @@
+import { inquiryForm } from "@/data/contact";
 import { getServiceTitle } from "@/data/services";
 import type { Inquiry } from "@/lib/inquiry-schema";
 
@@ -36,9 +37,26 @@ export function buildInquiryEmail(inquiry: Inquiry, submittedAt: Date) {
   const cairo = `${formatCairo(submittedAt)} (Cairo)`;
   const iso = submittedAt.toISOString();
 
+  const startLabel = inquiryForm.startOptions.find((o) => o.id === inquiry.start)?.label ?? inquiry.start;
+  const budgetLabel = inquiryForm.budgetOptions.find((o) => o.id === inquiry.budget)?.label ?? "";
+  const plain = (value: string) => (value ? escapeHtml(value) : "Not provided");
+  const link = (href: string, text: string) =>
+    `<a href="${escapeHtml(href)}" style="color:${pinkDeep};text-decoration:none;font-weight:600;">${escapeHtml(text)}</a>`;
+  const phoneDigits = inquiry.phone.replace(/[^\d+]/g, "");
+
   const rows: { label: string; html: string }[] = [
+    { label: "Wants to start with", html: `<strong>${escapeHtml(startLabel)}</strong>` },
     { label: "Full name", html: escapeHtml(inquiry.fullName) },
-    { label: "Business type / industry", html: inquiry.businessType ? escapeHtml(inquiry.businessType) : "Not provided" },
+    {
+      label: "Phone / WhatsApp",
+      html: inquiry.phone
+        ? `${link(`tel:${phoneDigits}`, inquiry.phone)} · ${link(`https://wa.me/${phoneDigits.replace("+", "")}`, "WhatsApp")}`
+        : "Not provided",
+    },
+    { label: "Company", html: plain(inquiry.company) },
+    { label: "Website", html: inquiry.website ? link(inquiry.website, inquiry.website) : "Not provided" },
+    { label: "Industry", html: plain(inquiry.businessType) },
+    { label: "Monthly budget", html: plain(budgetLabel) },
     {
       label: "Instagram",
       html: handle ? `<a href="${escapeHtml(instagramUrl)}" style="color:${pinkDeep};text-decoration:none;font-weight:600;">@${escapeHtml(handle)}</a>` : "Not provided",
@@ -97,7 +115,7 @@ export function buildInquiryEmail(inquiry: Inquiry, submittedAt: Date) {
           </tr>
           <tr>
             <td style="padding:16px 32px 8px;">
-              <p style="margin:0 0 8px;font-size:12px;letter-spacing:0.08em;text-transform:uppercase;color:${inkSoft};">Project details</p>
+              <p style="margin:0 0 8px;font-size:12px;letter-spacing:0.08em;text-transform:uppercase;color:${inkSoft};">Goals / project brief</p>
               <div style="background:${paper};border-radius:12px;padding:16px 18px;font-size:15px;line-height:1.6;color:${ink};">${messageHtml}</div>
             </td>
           </tr>
@@ -118,14 +136,19 @@ export function buildInquiryEmail(inquiry: Inquiry, submittedAt: Date) {
     "New Client Inquiry — Nat.",
     "",
     `Full name: ${inquiry.fullName}`,
-    `Business type / industry: ${inquiry.businessType || "Not provided"}`,
+    `Wants to start with: ${startLabel}`,
+    `Phone / WhatsApp: ${inquiry.phone || "Not provided"}`,
+    `Company: ${inquiry.company || "Not provided"}`,
+    `Website: ${inquiry.website || "Not provided"}`,
+    `Industry: ${inquiry.businessType || "Not provided"}`,
+    `Monthly budget: ${budgetLabel || "Not provided"}`,
     handle ? `Instagram: @${handle} (${instagramUrl})` : "Instagram: Not provided",
     `Email: ${inquiry.email}`,
     `${serviceTitles.length > 1 ? "Services" : "Service"}: ${serviceTitles.join(", ")}`,
     `Submitted: ${cairo}`,
     `           ${iso} UTC`,
     "",
-    "Project details:",
+    "Goals / project brief:",
     message || "—",
     "",
     "Reply to this email to respond directly.",

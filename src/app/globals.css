@@ -235,6 +235,14 @@
   }
 }
 
+/* Narrow or short desktops: lift the greeting a little so the headline column below it never collides. */
+@media (min-width: 1024px) and (max-width: 1279px), (min-width: 1024px) and (max-height: 780px) {
+  .hero-greeting:not(.arabic-page *) {
+    bottom: calc(var(--ph) * 0.63);
+    font-size: calc(var(--ph) * 0.165);
+  }
+}
+
 /*
  * Footer curtain (large, tall-enough screens): the page is a sheet that lifts off the ink
  * footer, which waits underneath, pinned to the bottom of the viewport. Below that size the

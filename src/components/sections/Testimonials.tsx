@@ -1,19 +1,53 @@
-import { testimonials } from "@/data/experience";
+import Image from "next/image";
+import { DemoBadge, DemoNote } from "@/components/ui/Demo";
+import { testimonialsSection } from "@/data/testimonials";
+import { visibleTestimonials } from "@/lib/content";
 
+function initials(name: string) {
+  return name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]?.toUpperCase()).join("");
+}
+
+/** Client words. Placeholders are labelled on every card; the section hides when nothing is left to show. */
 export function Testimonials() {
-  if (!testimonials.length) return null;
+  if (!visibleTestimonials.length) return null;
+  const anyDemo = visibleTestimonials.some((t) => t.demo);
   return (
-    <section aria-labelledby="testimonials-title" className="px-4 pb-24 sm:px-8 sm:pb-32">
-      <div className="mx-auto max-w-7xl border-t border-ink/15 pt-10">
-        <h2 id="testimonials-title" className="font-display text-4xl font-medium tracking-tight text-ink">In their words.</h2>
-        <div className="mt-10 grid gap-10 md:grid-cols-2">
-          {testimonials.map((item) => (
-            <figure key={`${item.name}-${item.context}`}>
-              <blockquote className="max-w-xl font-display text-2xl leading-relaxed text-ink">“{item.quote}”</blockquote>
-              <figcaption className="mt-5 text-sm text-ink-soft"><span className="font-medium text-ink">{item.name}</span><span className="mt-1 block">{item.context}</span></figcaption>
-            </figure>
+    <section aria-labelledby="testimonials-title" className="px-4 py-20 sm:px-8 sm:py-28">
+      <div className="mx-auto max-w-7xl">
+        <h2 id="testimonials-title" className="font-display text-[clamp(2.4rem,6vw,4.5rem)] leading-[1.02] font-medium tracking-tight text-ink">
+          {testimonialsSection.heading}
+        </h2>
+        {anyDemo ? <DemoNote className="mt-6">{testimonialsSection.demoNote}</DemoNote> : null}
+        <ul className="mt-12 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+          {visibleTestimonials.map((item) => (
+            <li key={item.id}>
+              <figure className={`flex h-full flex-col rounded-[1.75rem] p-7 sm:p-8 ${item.demo ? "border border-dashed border-ink/30" : "bg-paper"}`}>
+                {item.demo ? <DemoBadge label="Placeholder" className="self-start" /> : null}
+                <blockquote className={`mt-5 font-display text-xl leading-relaxed ${item.demo ? "text-ink-soft" : "text-ink"}`}>
+                  <p>“{item.quote}”</p>
+                </blockquote>
+                <figcaption className="mt-auto flex items-center gap-4 pt-8">
+                  {item.photo ? (
+                    <Image src={item.photo} alt="" width={48} height={48} className="size-12 rounded-full object-cover" />
+                  ) : (
+                    <span aria-hidden="true" className="grid size-12 shrink-0 place-items-center rounded-full bg-paper font-display text-base text-ink ring-1 ring-ink/10">
+                      {initials(item.name)}
+                    </span>
+                  )}
+                  <span className="min-w-0 text-sm">
+                    <span className="block font-medium text-ink">{item.name}</span>
+                    <span className="block text-ink-soft">
+                      {item.position}, {item.company}
+                    </span>
+                  </span>
+                  {item.companyLogo ? (
+                    <Image src={item.companyLogo} alt={item.company} width={96} height={32} className="ml-auto h-8 w-auto object-contain" />
+                  ) : null}
+                </figcaption>
+              </figure>
+            </li>
           ))}
-        </div>
+        </ul>
       </div>
     </section>
   );

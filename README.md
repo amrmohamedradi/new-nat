@@ -54,27 +54,36 @@ time + UTC). HTML and plain-text versions; all client input is HTML-escaped.
 
 ## Editing content
 
+All copy, switches and demo content live in `src/data/`, one file per section. The full guide covers
+section and item switches, demo content, images, booking/WhatsApp, and connecting the form:
+**[docs/content-guide.md](docs/content-guide.md)**.
+
 | What | Where |
 |---|---|
-| Services (service rows **and** form choices) | `src/data/services.ts` — keep each `id` unique |
-| Headline, tagline, hero subtitle, Instagram, nav | `src/data/site.ts` |
+| Section on/off switches, demo switch, buttons, nav | `src/data/site.ts` |
+| Services (cards **and** form choices) | `src/data/services.ts` (keep each `id` unique) |
 | Colors / motion tokens | `src/app/globals.css` (`@theme`) |
 | Fonts | `src/app/fonts.ts` (files in `src/fonts/`) |
 | Design rules | `DESIGN.md` |
+
+**Before launch:** set `showDemoContent: false` in `src/data/site.ts` (hides every sample stat, logo,
+case study, metric and testimonial).
 
 ## Project structure
 
 ```
 src/
-  app/            layout (SEO metadata), page, fonts, globals.css, icon.svg, api/inquiry/route.ts
+  app/            layout (SEO), page, sitemap, robots, work/[slug] (case studies), ar, api/inquiry
   components/
-    layout/       Navbar, Footer, InstagramIcon
-    sections/     Hero, Services, InquireLink, ContactSection
+    layout/       Navbar, Footer, StickyCta, InstagramIcon
+    sections/     Hero, TrustBar, Services, About, Process, CaseStudies, Results, Testimonials,
+                  Pricing, Faq, FinalCta, ContactSection
+    work/         CaseStudyCard, CaseCover, CaseHeader
     inquiry/      InquiryForm (client)
-    ui/           Button, Reveal
-  data/           site.ts, services.ts      ← content
-  lib/            inquiry-schema.ts, email/inquiry-email.ts, rate-limit.ts, select-service.ts
-public/brand/     official logos + nat-mark.svg (pink "Nat" lettering taken from the logo)
+    ui/           Button, CtaLinks, Demo, Disclosure, Reveal, ServiceIcon
+  data/           one file per section (map at the top of site.ts)   ← content
+  lib/            content.ts (visibility rules), inquiry-schema.ts, email/, rate-limit.ts, select-service.ts
+public/brand/     official logos + nat-mark.svg
 ```
 
 ## Known limitations
@@ -84,4 +93,6 @@ public/brand/     official logos + nat-mark.svg (pink "Nat" lettering taken from
 - **Font licensing:** *Birds of Paradise* is marked **"PERSONAL USE ONLY"** in the supplied file.
   Buy a commercial license before launch, or replace the script font.
 - Real email delivery is untested until Resend credentials are added.
-- English only. Site fonts in `src/fonts/` are woff2 files subset to Latin (originals in `../Brand Identity/NAT - FONTS`); an Arabic version needs them re-exported with Arabic glyphs.
+- `/work/<unknown>` shows the 404 page but answers with status 200 (with `noindex`): Cache Components
+  does not support `dynamicParams = false`.
+- Site fonts in `src/fonts/` are woff2 files subset to Latin (originals in `../Brand Identity/NAT - FONTS`); an Arabic version needs them re-exported with Arabic glyphs.

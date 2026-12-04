@@ -1,10 +1,10 @@
 import Image from "next/image";
 import { cacheLife } from "next/cache";
-import { ArrowUp, ArrowUpRight } from "lucide-react";
+import { ArrowUp } from "lucide-react";
 import { SignatureWrite } from "@/components/ui/SignatureWrite";
-import { buttonClasses } from "@/components/ui/Button";
 import { site } from "@/data/site";
-import { INQUIRY_ANCHOR } from "@/lib/select-service";
+import { BookCallLink } from "@/components/ui/CtaLinks";
+import { navItems } from "@/lib/content";
 import { FooterCurtain } from "./FooterCurtain";
 import { InstagramIcon } from "./InstagramIcon";
 
@@ -19,7 +19,7 @@ async function CopyrightYear() {
  * The letter's last page. On large screens the page lifts off it like a curtain (see
  * .footer-curtain in globals.css); the closing line ends with the final "Nat." signature.
  */
-export function Footer() {
+export function Footer({ home = "" }: { home?: "" | "/" }) {
   return (
     <FooterCurtain className="footer-curtain relative isolate overflow-hidden bg-ink text-cream [&_:focus-visible]:outline-cream">
       <div className="mx-auto max-w-7xl px-4 pt-20 pb-8 sm:px-8 sm:pt-28">
@@ -31,7 +31,7 @@ export function Footer() {
 
         <div className="mt-14 grid gap-12 border-t border-cream/15 pt-12 sm:mt-20 md:grid-cols-12 md:gap-10">
           <div className="md:col-span-6">
-            <a href="#home" className="inline-block rounded-md">
+            <a href={home ? "/" : "#home"} className="inline-block rounded-md">
               <Image
                 src="/brand/logo-white.svg"
                 alt="Nat. — marketing with Nat"
@@ -42,13 +42,7 @@ export function Footer() {
               />
             </a>
             <div className="mt-8">
-            <a href={`#${INQUIRY_ANCHOR}`} className={buttonClasses("onInk")}>
-              Work With Me
-              <ArrowUpRight
-                aria-hidden="true"
-                className="size-4 transition-transform duration-300 ease-(--ease-out-quart) group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-              />
-            </a>
+            <BookCallLink variant="onInk" fromOtherPage={home === "/"} />
             </div>
           </div>
 
@@ -56,10 +50,10 @@ export function Footer() {
             <nav aria-label="Footer">
               <p className="text-[0.7rem] font-medium tracking-[0.22em] text-cream/65 uppercase">Explore</p>
               <ul className="mt-4 flex flex-col">
-                {site.nav.map((item) => (
+                {[...navItems, site.contactLink].map((item) => (
                   <li key={item.href}>
                     <a
-                      href={item.href}
+                      href={`${home}${item.href}`}
                       className="group inline-flex h-11 items-center font-display text-lg text-cream/85 transition-colors hover:text-butter"
                     >
                       <span className="transition-transform duration-500 ease-(--ease-out-expo) group-hover:translate-x-1.5">
@@ -91,7 +85,7 @@ export function Footer() {
             © <CopyrightYear /> Nat. All rights reserved.
           </p>
           <a
-            href="#home"
+            href={home ? "#main" : "#home"}
             aria-label="Back to top"
             className="group grid size-12 shrink-0 place-items-center rounded-full ring-1 ring-cream/25 transition-[background-color,color,box-shadow] duration-300 ease-(--ease-out-quart) hover:bg-cream hover:text-ink hover:ring-cream"
           >

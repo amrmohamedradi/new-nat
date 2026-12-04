@@ -28,7 +28,7 @@ describe("inquirySchema", () => {
 
   it("rejects an oversized business type", () => {
     expect(errorFor({ ...valid, businessType: "x".repeat(121) }, "businessType")).toBe(
-      "Please keep the business type under 120 characters.",
+      "Please keep the industry under 120 characters.",
     );
   });
 
@@ -96,5 +96,30 @@ describe("inquirySchema", () => {
   it("accepts several services and collapses duplicates", () => {
     const picked = [services[0].id, services[2].id, services[0].id];
     expect(inquirySchema.parse({ ...valid, services: picked }).services).toEqual([services[0].id, services[2].id]);
+  });
+});
+
+describe("inquirySchema lead details", () => {
+  const base = { fullName: "Test Client", email: "test@example.com", services: ["not-sure"] };
+
+  it("defaults to a discovery call and accepts empty optional details", () => {
+    const result = inquirySchema.parse(base);
+    expect(result).toMatchObject({ start: "call", phone: "", company: "", website: "", budget: "" });
+  });
+
+  it("normalises a bare website and rejects one that isn't a web address", () => {
+    expect(inquirySchema.parse({ ...base, website: "example.com" }).website).toBe("https://example.com");
+    expect(inquirySchema.safeParse({ ...base, website: "not a site" }).success).toBe(false);
+  });
+
+  it("accepts international phone numbers and rejects letters", () => {
+    expect(inquirySchema.parse({ ...base, phone: "+20 (100) 123-4567" }).phone).toBe("+20 (100) 123-4567");
+    expect(inquirySchema.safeParse({ ...base, phone: "call me" }).success).toBe(false);
+  });
+
+  it("only accepts listed budget and start options", () => {
+    expect(inquirySchema.safeParse({ ...base, budget: "500-1500" }).success).toBe(true);
+    expect(inquirySchema.safeParse({ ...base, budget: "a million" }).success).toBe(false);
+    expect(inquirySchema.safeParse({ ...base, start: "fax" }).success).toBe(false);
   });
 });

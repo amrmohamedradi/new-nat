@@ -10,11 +10,9 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 # Nat. website
 
-Personal marketing site for Nat (@marketinggwithnat): one page (hero, services, inquiry form) plus an email API route.
+Marketing site for Nat (@marketinggwithnat): a conversion-focused landing page (hero, trust bar, services, why Nat, process, case studies, results, testimonials, engagement models, FAQ, final call to action, inquiry form), case study pages at `/work/[slug]`, an Arabic page at `/ar`, and an email API route. Spec: `docs/specs/0001-conversion-landing-page.md`. Editing guide: `docs/content-guide.md`.
 
-The homepage also includes illustrative work and proposed collaboration steps from `src/data/work.ts`. Keep these clearly labelled as preview examples until Nat supplies approved material. Instagram is optional in the inquiry form and email.
-
-About copy, service detail expansions, FAQs, inquiry expectations and approved testimonials live in `src/data/experience.ts`. The testimonials section stays hidden while its data array is empty. Expandable content uses native `details` and `summary` through `Disclosure`.
+All copy lives in `src/data/`, one file per section (see the map at the top of `src/data/site.ts`). Sections switch on and off in `site.sections`; visibility rules (hidden items, demo items, sections that hide when empty, nav links) live in `src/lib/content.ts`, so components never decide that themselves. Expandable content uses native `details` and `summary` through `Disclosure`.
 
 ## Stack
 
@@ -53,8 +51,10 @@ Stored in `docs/specs/`. Format: `docs/specs/NNNN-title.md`. Design system: `DES
 
 ## Rules
 
-- All copy and services live in `src/data/` (`site.ts`, `services.ts`); components only read from there. `services.ts` also feeds the form dropdown, so keep each `id` unique and stable.
+- All copy lives in `src/data/`; components only read from there. `services.ts` also feeds the form's service choices and the email, so keep each `id` unique and stable.
 - Follow `DESIGN.md`: brand colors and fonts only, never redraw the logo (`public/brand/`), never invent stats, testimonials, clients or social links.
+- Unverified content (sample stats, placeholder logos, fictional case studies, illustrative metrics, placeholder testimonials) must carry `demo: true`, which renders a visible label and hides it when `site.showDemoContent` is false. Never remove a demo label without replacing the content with verified facts. Demo case study pages are `noindex` and left out of the sitemap.
+- Services and engagement models Nat has not confirmed stay `enabled: false` (`services.ts`, `pricing.ts`).
 - Under `cacheComponents`, no `new Date()` or other non deterministic values in server components; no `export const runtime` in route handlers (it breaks the build).
 - `buttonClasses()` has no tailwind-merge: to hide a button responsively use `max-md:hidden`, not `hidden md:inline-flex`.
 - Small text on cream needs AA contrast: use `text-ink-soft` / `text-pink-deep`, keep plain `pink` for large type and accents.

@@ -3,12 +3,14 @@
 import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowDown, Check } from "lucide-react";
 import Image from "next/image";
 import { useRef } from "react";
 import { LinkButton } from "@/components/ui/Button";
+import { BookCallLink } from "@/components/ui/CtaLinks";
+import { hero } from "@/data/hero";
 import { site } from "@/data/site";
-import { INQUIRY_ANCHOR } from "@/lib/select-service";
+import { sectionShown } from "@/lib/content";
 
 gsap.registerPlugin(useGSAP, ScrollTrigger);
 
@@ -121,9 +123,7 @@ export function Hero() {
 
   return (
     <section ref={root} id="home" aria-labelledby="hero-title" className="hero relative isolate overflow-hidden">
-      <h1 id="hero-title" className="sr-only">
-        Hello, this is Nat.
-      </h1>
+      <p className="sr-only">Hello, this is Nat.</p>
 
       <div className="hero-stage relative mx-auto w-full max-w-7xl [perspective:1400px]">
         {/* Back layer: the start of the sentence, behind Nat */}
@@ -170,34 +170,54 @@ export function Hero() {
         </div>
 
         {/* Copy: beside her on desktop (bottom left), under her on phones and tablets */}
-        <div className="hero-copy relative z-30 mx-auto max-w-xl px-4 sm:px-8 lg:absolute lg:bottom-[6%] lg:left-0 lg:mx-0 lg:w-[min(24rem,30%)] lg:max-w-none lg:pr-0">
-          <p data-intro="copy" className="hero-anim text-lg leading-relaxed text-pretty text-ink-soft sm:text-xl">
-            {site.heroSubtitle}
+        <div className="hero-copy relative z-30 mx-auto max-w-xl px-4 sm:px-8 lg:absolute lg:bottom-[5%] lg:left-0 lg:mx-0 lg:w-[min(25rem,31%)] lg:max-w-none lg:pr-0">
+          <h1
+            id="hero-title"
+            data-intro="copy"
+            className="hero-anim font-display text-[clamp(1.9rem,7.4vw,2.4rem)] leading-[1.08] font-medium tracking-tight text-balance text-ink lg:text-[clamp(1.6rem,2.1vw,2.1rem)]"
+          >
+            {hero.headline}
+          </h1>
+          <p data-intro="copy" className="hero-anim mt-4 text-base leading-relaxed text-pretty text-ink-soft sm:text-lg lg:text-base">
+            {hero.subtitle}
           </p>
-          <div data-intro="copy" className="hero-anim mt-7 flex flex-wrap items-center gap-3">
-            <LinkButton href={`#${INQUIRY_ANCHOR}`}>
-              Work With Me
-              <ArrowUpRight
+          <div id="hero-actions" data-intro="copy" className="hero-anim mt-6 flex flex-wrap items-center gap-3 lg:flex-col lg:items-stretch">
+            <BookCallLink className="max-sm:w-full lg:w-full" />
+            <LinkButton href={sectionShown("caseStudies") ? "#work" : "#services"} variant="ghost" className="max-sm:w-full lg:w-full">
+              {site.cta.secondary.label}
+              <ArrowDown
                 aria-hidden="true"
-                className="size-4 transition-transform duration-300 ease-(--ease-out-quart) group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                className="size-4 transition-transform duration-300 ease-(--ease-out-quart) group-hover:translate-y-0.5"
               />
             </LinkButton>
-            <LinkButton href="#services" variant="ghost">
-              Explore services
-            </LinkButton>
           </div>
+          <ul data-intro="copy" className="hero-anim mt-6 grid gap-2 text-sm text-ink-soft lg:hidden">
+            {hero.trustPoints.map((point) => (
+              <li key={point} className="flex items-start gap-2">
+                <Check aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-pink-deep" />
+                {point}
+              </li>
+            ))}
+          </ul>
         </div>
 
         <div
           data-intro="copy"
-          className="hero-anim absolute right-8 bottom-[6%] z-30 hidden max-w-[14rem] text-right lg:block"
+          className="hero-anim absolute right-8 bottom-[5%] z-30 hidden w-[min(17rem,22%)] text-right lg:block"
         >
-          <p className="font-display text-xl leading-snug font-light text-ink-soft">{site.tagline}</p>
+          <ul className="grid gap-2.5 text-sm leading-snug text-ink-soft">
+            {hero.trustPoints.map((point) => (
+              <li key={point} className="flex items-start justify-end gap-2">
+                {point}
+                <Check aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-pink-deep" />
+              </li>
+            ))}
+          </ul>
           <a
             href={site.instagram.url}
             target="_blank"
             rel="noopener noreferrer"
-            className="mt-3 inline-flex min-h-11 items-center gap-2 text-sm text-ink-soft underline decoration-ink/20 underline-offset-4 transition-colors hover:text-pink-deep hover:decoration-pink-deep"
+            className="mt-4 inline-flex min-h-11 items-center gap-2 text-sm text-ink-soft underline decoration-ink/20 underline-offset-4 transition-colors hover:text-pink-deep hover:decoration-pink-deep"
           >
             {site.instagram.handle}
             <span className="sr-only"> (Instagram, opens in a new tab)</span>

@@ -1,17 +1,22 @@
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight, Mail, MessageCircle } from "lucide-react";
 import { InquiryForm } from "@/components/inquiry/InquiryForm";
+import { buttonClasses } from "@/components/ui/Button";
 import { Reveal } from "@/components/ui/Reveal";
 import { SignatureWrite } from "@/components/ui/SignatureWrite";
 import { StaggerIn } from "@/components/ui/StaggerIn";
 import { site } from "@/data/site";
 import { INQUIRY_ANCHOR } from "@/lib/select-service";
-import { inquiryNext } from "@/data/experience";
+import { contactChannels, contactSection } from "@/data/contact";
 
 /**
  * The reply. The section is its own sheet (deeper paper, rounded top) after the services;
  * Nat's note and sign-off sit on the left, and the form on the right is the visitor's
  * letter back, opening with "Dear Nat,". Stacked on mobile.
  */
+const whatsappUrl = contactChannels.whatsappNumber
+  ? `https://wa.me/${contactChannels.whatsappNumber.replace(/\D/g, "")}?text=${encodeURIComponent(contactChannels.whatsappMessage)}`
+  : "";
+
 export function ContactSection() {
   return (
     <section
@@ -21,12 +26,11 @@ export function ContactSection() {
     >
       <div className="mx-auto max-w-7xl">
         <h2 id="contact-title" className="mb-12 max-w-5xl border-b border-ink/20 pb-10 font-display text-[clamp(3.4rem,8.5vw,6rem)] leading-[0.98] font-light tracking-tight text-balance text-ink sm:mb-16 sm:pb-14">
-          Let&apos;s work <span className="text-pink-deep">together.</span>
+          {contactSection.heading} <span className="text-pink-deep">{contactSection.headingAccent}</span>
         </h2>
         <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-8 lg:grid-cols-[minmax(0,4fr)_minmax(0,7fr)] lg:grid-rows-[auto_1fr] lg:gap-x-24">
           <p className="max-w-md font-display text-2xl leading-snug text-ink sm:text-3xl">
-            Tell me about your brand and what you&apos;d like to build. I&apos;ll reply to the email you
-            leave here.
+            {contactSection.intro}
           </p>
           <StaggerIn
             id={INQUIRY_ANCHOR}
@@ -36,9 +40,16 @@ export function ContactSection() {
           </StaggerIn>
           <Reveal className="lg:sticky lg:top-28 lg:col-start-1 lg:row-start-2 lg:self-start">
             <div className="max-w-md border-t border-ink/15 pt-6">
-              <h3 className="font-display text-xl font-medium text-ink">{inquiryNext.heading}</h3>
-              <p className="mt-3 text-sm leading-relaxed text-ink-soft">{inquiryNext.body}</p>
-              <p className="mt-3 text-xs leading-relaxed text-ink-soft">{inquiryNext.note}</p>
+              <h3 className="font-display text-xl font-medium text-ink">{contactSection.next.heading}</h3>
+              <ol className="mt-4 grid gap-3 text-sm leading-relaxed text-ink-soft">
+                {contactSection.next.steps.map((step, i) => (
+                  <li key={step} className="grid grid-cols-[1.75rem_minmax(0,1fr)] gap-2">
+                    <span aria-hidden="true" className="grid size-6 place-items-center rounded-full font-display text-xs text-pink-deep ring-1 ring-ink/20">{i + 1}</span>
+                    {step}
+                  </li>
+                ))}
+              </ol>
+              <p className="mt-4 text-xs leading-relaxed text-ink-soft">{contactSection.next.note}</p>
             </div>
             {/* The letter's sign-off: the one script moment in this section. */}
             <p className="mt-8 flex flex-col items-start gap-4 font-display text-xl font-light text-ink-soft">
@@ -47,6 +58,23 @@ export function ContactSection() {
                 Nat.
               </SignatureWrite>
             </p>
+            {whatsappUrl || contactChannels.email ? (
+              <div className="mt-8 flex flex-wrap gap-3">
+                {whatsappUrl ? (
+                  <a href={whatsappUrl} target="_blank" rel="noopener noreferrer" className={buttonClasses("ghost")}>
+                    <MessageCircle aria-hidden="true" className="size-4" />
+                    Chat on WhatsApp
+                    <span className="sr-only"> (opens in a new tab)</span>
+                  </a>
+                ) : null}
+                {contactChannels.email ? (
+                  <a href={`mailto:${contactChannels.email}`} className={buttonClasses("ghost")}>
+                    <Mail aria-hidden="true" className="size-4" />
+                    Email me
+                  </a>
+                ) : null}
+              </div>
+            ) : null}
             <a
               href={site.instagram.url}
               target="_blank"

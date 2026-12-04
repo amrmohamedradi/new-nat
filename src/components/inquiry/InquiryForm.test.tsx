@@ -2,7 +2,7 @@ import { act, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { NOT_SURE_TITLE, services } from "@/data/services";
-import { selectService } from "@/lib/select-service";
+import { selectService, selectStart } from "@/lib/select-service";
 import { InquiryForm } from "./InquiryForm";
 
 // The network is the boundary: stub fetch, and make the "time on form" check pass.
@@ -18,7 +18,7 @@ async function fillValidForm(user: ReturnType<typeof userEvent.setup>) {
   await user.type(screen.getByLabelText(/instagram username/i), "@test.client");
   await user.type(screen.getByLabelText(/email address/i), "test@example.com");
   await user.click(screen.getByRole("checkbox", { name: services[2].title }));
-  await user.type(screen.getByLabelText(/project details/i), "A new brand");
+  await user.type(screen.getByLabelText(/project brief/i), "A new brand");
 }
 
 describe("InquiryForm", () => {
@@ -52,10 +52,10 @@ describe("InquiryForm", () => {
     render(<InquiryForm />);
 
     expect(screen.getByLabelText(/full name/i)).toHaveAttribute("aria-required", "true");
-    expect(screen.getByLabelText(/business type \/ industry/i)).toBeInTheDocument();
+    expect(screen.getByLabelText(/^industry/i)).toBeInTheDocument();
     expect(screen.getByLabelText(/instagram username/i)).toBeInTheDocument();
     expect(screen.getByLabelText(/email address/i)).toHaveAttribute("type", "email");
-    expect(screen.getByLabelText(/project details/i)).toBeInTheDocument();
+    expect(screen.getByLabelText(/project brief/i)).toBeInTheDocument();
     expect(screen.getByRole("group", { name: /services interested in/i })).toBeInTheDocument();
     const choices = screen.getAllByRole("checkbox").map((r) => r.closest("label")?.textContent?.trim());
     expect(choices).toEqual([...services.map((s) => s.title), NOT_SURE_TITLE]);
@@ -102,7 +102,7 @@ describe("InquiryForm", () => {
     fetchMock.mockResolvedValue(jsonResponse({ ok: true }));
     render(<InquiryForm />);
     await fillValidForm(user);
-    await user.type(screen.getByLabelText(/business type \/ industry/i), "Online store");
+    await user.type(screen.getByLabelText(/^industry/i), "Online store");
     now = 9000;
 
     await user.click(screen.getByRole("button", { name: /send inquiry/i }));
@@ -122,7 +122,7 @@ describe("InquiryForm", () => {
 
     await user.click(screen.getByRole("button", { name: /send another inquiry/i }));
     expect(screen.getByLabelText(/full name/i)).toHaveValue("");
-    expect(screen.getByLabelText(/business type \/ industry/i)).toHaveValue("");
+    expect(screen.getByLabelText(/^industry/i)).toHaveValue("");
     await waitFor(() => expect(screen.getByLabelText(/full name/i)).toHaveFocus());
   });
 
@@ -247,5 +247,39 @@ describe("InquiryForm", () => {
 
     await waitFor(() => expect(screen.getByRole("checkbox", { name: services[3].title })).toBeChecked());
     expect(screen.getByRole("checkbox", { name: services[0].title })).toBeChecked();
+  });
+
+  it("sets how to start when a call or inquiry button elsewhere is used", async () => {
+    render(<InquiryForm />);
+    expect(screen.getByRole("radio", { name: /book a free discovery call/i })).toBeChecked();
+    act(() => selectStart("email"));
+    await waitFor(() => expect(screen.getByRole("radio", { name: /reply by email first/i })).toBeChecked());
+  });
+
+  it("sends the new lead details and opens the details group to show their errors", async () => {
+    const user = userEvent.setup();
+    render(<InquiryForm />);
+    await user.type(screen.getByLabelText(/full name/i), "Test Client");
+    await user.type(screen.getByLabelText(/email address/i), "test@example.com");
+    await user.click(screen.getByRole("checkbox", { name: services[0].title }));
+    await user.type(screen.getByLabelText(/phone \/ whatsapp/i), "+20 100 123 4567");
+    await user.type(screen.getByLabelText(/^website/i), "not a site");
+    await user.click(screen.getByRole("button", { name: /send inquiry/i }));
+    expect(screen.getByText("Please enter a valid website address, like example.com.")).toBeInTheDocument();
+    expect(screen.getByLabelText(/^website/i).closest("details")).toHaveAttribute("open");
+    expect(fetchMock).not.toHaveBeenCalled();
+
+    await user.clear(screen.getByLabelText(/^website/i));
+    await user.type(screen.getByLabelText(/^website/i), "example.com");
+    await user.selectOptions(screen.getByLabelText(/monthly marketing budget/i), "500-1500");
+    fetchMock.mockResolvedValue(jsonResponse({ ok: true }));
+    await user.click(screen.getByRole("button", { name: /send inquiry/i }));
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledOnce());
+    expect(JSON.parse(fetchMock.mock.calls[0][1].body)).toMatchObject({
+      start: "call",
+      phone: "+20 100 123 4567",
+      website: "https://example.com",
+      budget: "500-1500",
+    });
   });
 });
