@@ -104,7 +104,7 @@ const arabicErrors: Record<string, string> = {
   "That name is a little long — 100 characters max.": "الاسم طويل، الحد الأقصى 100 حرف.",
   "Please keep the industry under 120 characters.": "يرجى ألا يزيد المجال عن 120 حرفًا.",
   "Please keep the company name under 120 characters.": "يرجى ألا يزيد اسم الشركة عن 120 حرفًا.",
-  "Use letters, numbers, periods or underscores (max 30).": "استخدمي حروفًا إنجليزية أو أرقامًا أو نقاطًا أو شرطات سفلية، بحد أقصى 30 حرفًا.",
+  "Use letters, numbers, periods or underscores (max 30).": "يُسمح بالحروف الإنجليزية والأرقام والنقاط والشرطات السفلية، بحد أقصى 30 حرفًا.",
   "Please enter your email address.": "يرجى إدخال البريد الإلكتروني.",
   "That email is too long.": "البريد الإلكتروني طويل جدًا.",
   "Please enter a valid email address.": "يرجى إدخال بريد إلكتروني صحيح.",
@@ -160,7 +160,7 @@ const COPY = {
   ar: {
     letterhead: "عزيزتي نات،",
     replyNote: "سأرد عبر البريد الإلكتروني",
-    start: "كيف تفضلين البدء؟",
+    start: "طريقة البدء المفضلة",
     startOptions: { call: "حجز مكالمة تعارف مجانية", email: "الرد عبر البريد أولًا" } as Record<string, string>,
     fullName: "الاسم الكامل",
     email: "البريد الإلكتروني",
@@ -168,9 +168,9 @@ const COPY = {
     company: "اسم الشركة أو العلامة",
     services: "الخدمات التي تهمك",
     chooseAny: "(يمكن اختيار أكثر من خدمة)",
-    notSure: "لست متأكدة بعد، ساعديني في الاختيار",
+    notSure: "لم أحدد بعد، ساعديني في الاختيار",
     message: "أهداف العمل / وصف المشروع",
-    messagePlaceholder: "ما الذي تريدين تحقيقه، ومتى؟ وهل جربتِ شيئًا من قبل؟",
+    messagePlaceholder: "الهدف المطلوب تحقيقه، والموعد المستهدف، وأي تجارب سابقة.",
     details: "إضافة تفاصيل عن نشاطك",
     detailsHint: inquiryForm.askBudget ? "الموقع والمجال وإنستغرام والميزانية تساعدني على الاستعداد." : "الموقع والمجال وإنستغرام تساعدني على الاستعداد.",
     website: "الموقع الإلكتروني",
@@ -178,14 +178,14 @@ const COPY = {
     industryPlaceholder: "مثال: تجميل، أغذية، تدريب، تجارة",
     instagram: "اسم المستخدم على إنستغرام",
     budget: "ميزانية التسويق الشهرية",
-    budgetPlaceholder: "اختاري نطاقًا",
-    budgetOptions: Object.fromEntries(inquiryForm.budgetOptions.map((o) => [o.id, o.id === "not-sure" ? "لست متأكدة بعد" : o.label])) as Record<string, string>,
+    budgetPlaceholder: "اختيار نطاق",
+    budgetOptions: Object.fromEntries(inquiryForm.budgetOptions.map((o) => [o.id, o.id === "not-sure" ? "غير محدد بعد" : o.label])) as Record<string, string>,
     optional: "(اختياري)",
     required: "حقول مطلوبة",
     send: "إرسال الاستفسار",
     sending: "جارٍ الإرسال…",
     notSent: "لم يُرسل استفسارك.",
-    instagramCta: "راسليني على إنستغرام",
+    instagramCta: "المراسلة على إنستغرام",
     newTab: " (يفتح في نافذة جديدة)",
     characters: " حرف",
     fallback: "للتواصل، يرجى مراسلتي عبر إنستغرام.",
@@ -391,12 +391,12 @@ export function InquiryForm({ locale = "en" }: { locale?: "en" | "ar" }) {
       if (data && !data.ok && data.fieldErrors && Object.keys(data.fieldErrors).length) {
         showErrors(data.fieldErrors);
       }
-      const message = ar ? "تعذر إرسال الاستفسار. حاولي مرة أخرى أو تواصلي معي عبر إنستغرام." : data && !data.ok && data.error ? data.error : GENERIC_ERROR;
+      const message = ar ? "تعذر إرسال الاستفسار. يُرجى المحاولة مرة أخرى أو التواصل معي عبر إنستغرام." : data && !data.ok && data.error ? data.error : GENERIC_ERROR;
       setServerError(message);
       setAnnouncement(message);
     } catch (err) {
       setStatus("idle");
-      const message = ar ? "تعذر الاتصال بالخادم. تحققي من اتصالك وحاولي مرة أخرى." :
+      const message = ar ? "تعذر الاتصال بالخادم. يُرجى التحقق من الاتصال بالإنترنت والمحاولة مرة أخرى." :
         err instanceof DOMException && err.name === "TimeoutError"
           ? "The server took too long to respond. Please try again in a moment."
           : "We couldn't reach the server. Check your connection and try again.";
@@ -806,7 +806,7 @@ function SuccessPanel({ onReset, ar, demo }: { onReset: () => void; ar: boolean;
       {demo ? (
         <p className="mt-3 max-w-sm text-sm leading-relaxed text-ink-soft">
           {ar
-            ? "هذا النموذج في وضع العرض، لذلك لم تصل رسالتك إلى نات. تواصلي عبر إنستغرام."
+            ? "هذا النموذج في وضع العرض، لذلك لم تصل رسالتك إلى نات. يمكن التواصل عبر إنستغرام."
             : "This form is in preview mode, so nothing reached Nat. Please get in touch on Instagram instead."}
         </p>
       ) : null}
