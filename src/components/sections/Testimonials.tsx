@@ -1,14 +1,16 @@
 import Image from "next/image";
+import { User } from "lucide-react";
 import { DemoBadge, DemoNote } from "@/components/ui/Demo";
-import { testimonialsSection } from "@/data/testimonials";
-import { visibleTestimonials } from "@/lib/content";
+import { getCopy, type Locale } from "@/lib/i18n";
 
 function initials(name: string) {
   return name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]?.toUpperCase()).join("");
 }
 
 /** Client words. Placeholders are labelled on every card; the section hides when nothing is left to show. */
-export function Testimonials() {
+export function Testimonials({ locale = "en" }: { locale?: Locale }) {
+  const c = getCopy(locale);
+  const { testimonialsSection, testimonials: visibleTestimonials } = c;
   if (!visibleTestimonials.length) return null;
   const anyDemo = visibleTestimonials.some((t) => t.demo);
   return (
@@ -22,16 +24,16 @@ export function Testimonials() {
           {visibleTestimonials.map((item) => (
             <li key={item.id}>
               <figure className={`flex h-full flex-col rounded-[1.75rem] p-7 sm:p-8 ${item.demo ? "border border-dashed border-ink/30" : "bg-paper"}`}>
-                {item.demo ? <DemoBadge label="Placeholder" className="self-start" /> : null}
+                {item.demo ? <DemoBadge label={c.ui.placeholder} className="self-start" /> : null}
                 <blockquote className={`mt-5 font-display text-xl leading-relaxed ${item.demo ? "text-ink-soft" : "text-ink"}`}>
-                  <p>“{item.quote}”</p>
+                  <p>{locale === "ar" ? `«${item.quote}»` : `“${item.quote}”`}</p>
                 </blockquote>
                 <figcaption className="mt-auto flex items-center gap-4 pt-8">
                   {item.photo ? (
                     <Image src={item.photo} alt="" width={48} height={48} className="size-12 rounded-full object-cover" />
                   ) : (
                     <span aria-hidden="true" className="grid size-12 shrink-0 place-items-center rounded-full bg-paper font-display text-base text-ink ring-1 ring-ink/10">
-                      {initials(item.name)}
+                      {locale === "ar" ? <User className="size-5" strokeWidth={1.6} /> : initials(item.name)}
                     </span>
                   )}
                   <span className="min-w-0 text-sm">
@@ -41,7 +43,7 @@ export function Testimonials() {
                     </span>
                   </span>
                   {item.companyLogo ? (
-                    <Image src={item.companyLogo} alt={item.company} width={96} height={32} className="ml-auto h-8 w-auto object-contain" />
+                    <Image src={item.companyLogo} alt={item.company} width={96} height={32} className="ms-auto h-8 w-auto object-contain" />
                   ) : null}
                 </figcaption>
               </figure>

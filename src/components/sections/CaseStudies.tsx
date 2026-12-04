@@ -1,11 +1,11 @@
 import { CaseStudyCard } from "@/components/work/CaseStudyCard";
 import { DemoNote } from "@/components/ui/Demo";
 import { Reveal } from "@/components/ui/Reveal";
-import { caseStudiesSection } from "@/data/caseStudies";
-import { visibleCaseStudies } from "@/lib/content";
+import { getCopy, type Locale } from "@/lib/i18n";
 
 /** Home page case study grid. Each card opens /work/[slug]. */
-export function CaseStudies() {
+export function CaseStudies({ locale = "en" }: { locale?: Locale }) {
+  const { caseStudies: visibleCaseStudies, caseStudiesSection } = getCopy(locale);
   const anyDemo = visibleCaseStudies.some((c) => c.demo);
   return (
     <section id="work" aria-labelledby="work-title" className="bg-paper px-4 py-20 sm:px-6 sm:py-28 lg:px-8">
@@ -22,7 +22,7 @@ export function CaseStudies() {
         <ul className="mt-12 grid gap-x-8 gap-y-16 sm:mt-14 md:grid-cols-2 lg:grid-cols-3">
           {visibleCaseStudies.map((study, i) => (
             <Reveal as="li" key={study.slug} delay={(i % 3) * 90}>
-              <CaseStudyCard study={study} />
+              <CaseStudyCard study={study} locale={locale} />
             </Reveal>
           ))}
         </ul>

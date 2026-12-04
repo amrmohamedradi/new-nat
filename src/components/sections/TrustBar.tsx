@@ -1,10 +1,13 @@
 import Image from "next/image";
 import { DemoBadge, DemoNote } from "@/components/ui/Demo";
-import { trust } from "@/data/statistics";
-import { visibleLogos, visibleStats } from "@/lib/content";
+import { getCopy, type Locale } from "@/lib/i18n";
 
 /** Headline numbers and client logos, straight after the hero. Every demo item is labelled. */
-export function TrustBar() {
+export function TrustBar({ locale = "en" }: { locale?: Locale }) {
+  const c = getCopy(locale);
+  const { trust } = c;
+  const visibleStats = trust.stats;
+  const visibleLogos = trust.logos;
   const anyDemo = [...visibleStats, ...visibleLogos].some((item) => item.demo);
   return (
     <section aria-labelledby="trust-title" className="px-4 pt-10 pb-20 sm:px-8 sm:pt-16 sm:pb-24">
@@ -22,8 +25,8 @@ export function TrustBar() {
               <div key={stat.id} className="flex flex-col border-l border-ink/15 pl-5">
                 <dt className="order-2 mt-2 text-sm leading-snug text-ink-soft">{stat.label}</dt>
                 <dd className="order-1 flex items-start gap-2 font-display text-[clamp(2.6rem,6vw,4rem)] leading-none font-light tracking-tight text-ink">
-                  {stat.value}
-                  {stat.demo ? <DemoBadge className="mt-1" /> : null}
+                  <span dir="ltr">{stat.value}</span>
+                  {stat.demo ? <DemoBadge label={c.ui.sample} className="mt-1" /> : null}
                 </dd>
               </div>
             ))}
@@ -48,12 +51,12 @@ export function TrustBar() {
                     {logo.url ? (
                       <a href={logo.url} target="_blank" rel="noopener noreferrer" className="flex items-center justify-center rounded-md">
                         {content}
-                        <span className="sr-only"> (opens in a new tab)</span>
+                        <span className="sr-only">{c.ui.newTab}</span>
                       </a>
                     ) : (
                       content
                     )}
-                    {logo.demo ? <DemoBadge label="Placeholder" className="absolute top-2 right-2" /> : null}
+                    {logo.demo ? <DemoBadge label={c.ui.placeholder} className="absolute top-2 end-2" /> : null}
                   </li>
                 );
               })}

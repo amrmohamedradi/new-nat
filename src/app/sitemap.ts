@@ -7,6 +7,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
   return [
     { url: site.url, changeFrequency: "monthly", priority: 1 },
     { url: `${site.url}/ar`, changeFrequency: "monthly", priority: 0.8 },
-    ...visibleCaseStudies.filter((c) => !c.demo).map((c) => ({ url: `${site.url}/work/${c.slug}`, changeFrequency: "yearly" as const, priority: 0.6 })),
+    ...visibleCaseStudies
+      .filter((c) => !c.demo)
+      .flatMap((c) => [
+        { url: `${site.url}/work/${c.slug}`, changeFrequency: "yearly" as const, priority: 0.6 },
+        { url: `${site.url}/ar/work/${c.slug}`, changeFrequency: "yearly" as const, priority: 0.5 },
+      ]),
   ];
 }

@@ -3,6 +3,7 @@
 import { ArrowUpRight, CalendarCheck } from "lucide-react";
 import { buttonClasses } from "@/components/ui/Button";
 import { site } from "@/data/site";
+import { getCopy, type Locale } from "@/lib/i18n";
 import { INQUIRY_ANCHOR, selectService, selectStart } from "@/lib/select-service";
 
 type Variant = "primary" | "ghost" | "onInk";
@@ -17,6 +18,7 @@ export function BookCallLink({
   className = "",
   serviceId,
   fromOtherPage = false,
+  locale = "en",
 }: {
   variant?: Variant;
   short?: boolean;
@@ -24,8 +26,11 @@ export function BookCallLink({
   serviceId?: string;
   /** On pages other than home: link to the home page form (the start option can't be preset). */
   fromOtherPage?: boolean;
+  locale?: Locale;
 }) {
-  const { bookingUrl, primary } = site.cta;
+  const c = getCopy(locale);
+  const { bookingUrl } = site.cta;
+  const { primary } = c.site.cta;
   const label = short ? primary.short : primary.label;
   const icon = <CalendarCheck aria-hidden="true" className="size-4 shrink-0" />;
   if (bookingUrl) {
@@ -33,13 +38,13 @@ export function BookCallLink({
       <a href={bookingUrl} target="_blank" rel="noopener noreferrer" className={buttonClasses(variant, className)}>
         {icon}
         {label}
-        <span className="sr-only"> (opens in a new tab)</span>
+        <span className="sr-only">{c.ui.newTab}</span>
       </a>
     );
   }
   if (fromOtherPage) {
     return (
-      <a href={`/#${INQUIRY_ANCHOR}`} className={buttonClasses(variant, className)}>
+      <a href={`${c.home}#${INQUIRY_ANCHOR}`} className={buttonClasses(variant, className)}>
         {icon}
         {label}
       </a>
@@ -61,7 +66,19 @@ export function BookCallLink({
 }
 
 /** "Send an Inquiry": jumps to the form with "Reply by email first" chosen. */
-export function InquiryLink({ variant = "ghost", className = "", label = site.cta.inquiry.label, serviceId }: { variant?: Variant; className?: string; label?: string; serviceId?: string }) {
+export function InquiryLink({
+  variant = "ghost",
+  className = "",
+  label,
+  serviceId,
+  locale = "en",
+}: {
+  variant?: Variant;
+  className?: string;
+  label?: string;
+  serviceId?: string;
+  locale?: Locale;
+}) {
   return (
     <a
       href={`#${INQUIRY_ANCHOR}`}
@@ -71,10 +88,10 @@ export function InquiryLink({ variant = "ghost", className = "", label = site.ct
       }}
       className={buttonClasses(variant, className)}
     >
-      {label}
+      {label ?? getCopy(locale).site.cta.inquiry.label}
       <ArrowUpRight
         aria-hidden="true"
-        className="size-4 shrink-0 transition-transform duration-300 ease-(--ease-out-quart) group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+        className="size-4 shrink-0 transition-transform duration-300 ease-(--ease-out-quart) group-hover:translate-x-0.5 group-hover:-translate-y-0.5 rtl:-scale-x-100 rtl:group-hover:-translate-x-0.5"
       />
     </a>
   );

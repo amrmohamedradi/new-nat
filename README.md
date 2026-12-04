@@ -78,11 +78,12 @@ src/
     layout/       Navbar, Footer, StickyCta, InstagramIcon
     sections/     Hero, TrustBar, Services, About, Process, CaseStudies, Results, Testimonials,
                   Pricing, Faq, FinalCta, ContactSection
-    work/         CaseStudyCard, CaseCover, CaseHeader
+    work/         CaseStudyCard, CaseCover, CaseHeader, CaseStudyArticle
+    HomePage.tsx  the one-page site, shared by / and /ar
     inquiry/      InquiryForm (client)
     ui/           Button, CtaLinks, Demo, Disclosure, Reveal, ServiceIcon
   data/           one file per section (map at the top of site.ts)   ← content
-  lib/            content.ts (visibility rules), inquiry-schema.ts, email/, rate-limit.ts, select-service.ts
+  lib/            content.ts (visibility rules), i18n.ts (English/Arabic copy), inquiry-schema.ts, email/, rate-limit.ts, select-service.ts
 public/brand/     official logos + nat-mark.svg
 ```
 

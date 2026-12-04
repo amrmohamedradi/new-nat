@@ -11,4 +11,4 @@ export const workProcess = {
     { title: "Execution", description: "We put the plan into action: identity, content, campaigns or events, with regular check-ins along the way." },
     { title: "Reporting & optimisation", description: "We review results against the goals we agreed, keep what works and improve what doesn't." },
   ],
-} as const;
+};

@@ -33,4 +33,4 @@ export const about = {
       description: "We review what is working, learn from it and adjust, so the work gets sharper over time.",
     },
   ],
-} as const;
+};

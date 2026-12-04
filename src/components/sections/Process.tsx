@@ -1,8 +1,10 @@
 import { BookCallLink } from "@/components/ui/CtaLinks";
-import { workProcess } from "@/data/process";
+import { getCopy, type Locale } from "@/lib/i18n";
 
 /** How a project runs: numbered steps joined by a fine ink line, with the call action beside them. */
-export function Process() {
+export function Process({ locale = "en" }: { locale?: Locale }) {
+  const c = getCopy(locale);
+  const { workProcess } = c;
   const steps = workProcess.steps;
   return (
     <section id="process" aria-labelledby="process-title" className="px-4 py-20 sm:px-6 sm:py-28 lg:px-8">
@@ -13,21 +15,21 @@ export function Process() {
               {workProcess.heading}
             </h2>
             <p className="mt-5 max-w-sm text-base leading-relaxed text-ink-soft">{workProcess.intro}</p>
-            <BookCallLink className="mt-8" />
+            <BookCallLink className="mt-8" locale={locale} />
           </div>
         </div>
         <ol className="lg:col-span-7">
           {steps.map((step, index) => (
             <li key={step.title} className="relative grid grid-cols-[minmax(0,1fr)] gap-4 pb-10 last:pb-0 @min-[17rem]/process:grid-cols-[3rem_minmax(0,1fr)]">
               {index < steps.length - 1 && (
-                <span aria-hidden="true" className="absolute top-14 bottom-2 left-6 hidden w-px bg-ink/20 @min-[17rem]/process:block" />
+                <span aria-hidden="true" className="absolute top-14 bottom-2 start-6 hidden w-px bg-ink/20 @min-[17rem]/process:block" />
               )}
               <span aria-hidden="true" className="relative grid size-12 place-items-center rounded-full bg-cream font-display text-lg text-pink-deep ring-1 ring-ink/20">
                 {String(index + 1).padStart(2, "0")}
               </span>
               <div className="pt-2">
                 <h3 className="font-display text-2xl leading-tight font-medium tracking-tight text-ink">
-                  <span className="sr-only">Step {index + 1}: </span>
+                  <span className="sr-only">{c.ui.step(index + 1)}</span>
                   {step.title}
                 </h3>
                 <p className="mt-3 max-w-lg text-base leading-relaxed text-ink-soft">{step.description}</p>

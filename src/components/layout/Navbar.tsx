@@ -8,21 +8,22 @@ import { ArrowUpRight, CalendarCheck } from "lucide-react";
 import { useEffect, useRef, useState, type MouseEvent } from "react";
 import { LinkButton } from "@/components/ui/Button";
 import { BookCallLink } from "@/components/ui/CtaLinks";
-import { navItems } from "@/lib/content";
+import { getCopy, type Locale } from "@/lib/i18n";
 import { site } from "@/data/site";
 import { INQUIRY_ANCHOR, selectStart } from "@/lib/select-service";
 import { InstagramIcon } from "./InstagramIcon";
 
 gsap.registerPlugin(useGSAP, ScrollTrigger);
 
-const SECTION_IDS = navItems.map((item) => item.href.slice(1));
-
 /**
  * Fixed top bar: transparent over the hero, translucent cream once scrolled. It slides away
  * while you read downward and returns the moment you scroll up (never near the top, while the
  * menu is open, or while keyboard focus is inside it). Mobile opens a full-width sheet.
  */
-export function Navbar() {
+export function Navbar({ locale = "en" }: { locale?: Locale }) {
+  const c = getCopy(locale);
+  const navItems = c.site.nav;
+  const rtl = c.dir === "rtl";
   const [scrolled, setScrolled] = useState(false);
   const [tucked, setTucked] = useState(false);
   const [open, setOpen] = useState(false);
@@ -62,7 +63,7 @@ export function Navbar() {
 
   // Active section: whichever section crosses the middle band of the viewport.
   useEffect(() => {
-    const sections = SECTION_IDS.map((id) => document.getElementById(id)).filter(
+    const sections = navItems.map((item) => document.getElementById(item.href.slice(1))).filter(
       (el): el is HTMLElement => el !== null,
     );
     if (!sections.length) return;
@@ -76,7 +77,7 @@ export function Navbar() {
     );
     sections.forEach((el) => io.observe(el));
     return () => io.disconnect();
-  }, []);
+  }, [navItems]);
 
   // While the sheet is open: lock scroll, make the page behind it inert, close on Escape, move focus into it.
   useEffect(() => {
@@ -155,13 +156,13 @@ export function Navbar() {
       } ${hidden ? "-translate-y-full focus-within:translate-y-0" : ""}`}
     >
       <nav
-        aria-label="Primary"
+        aria-label={c.ui.primaryNav}
         className="@container/navigation mx-auto flex h-(--nav-height) max-w-7xl items-center justify-between gap-3 px-4 transition-[height] duration-300 ease-(--ease-out-quart) sm:px-8 md:grid md:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]"
       >
-        <a href="#home" className="-ml-1 w-fit shrink-0 rounded-md p-1" onClick={(event) => { if (open) goTo(event, "#home"); }}>
+        <a href="#home" className="-ms-1 w-fit shrink-0 rounded-md p-1" onClick={(event) => { if (open) goTo(event, "#home"); }}>
           <Image
             src="/brand/logo.svg"
-            alt="Nat. — marketing with Nat"
+            alt={c.ui.logoAlt}
             width={1224}
             height={728}
             unoptimized
@@ -190,9 +191,10 @@ export function Navbar() {
         </ul>
 
         <div className="flex items-center justify-end gap-2 md:justify-self-end">
-          <a href="/ar" lang="ar" className="rounded-full px-3 py-2 text-sm font-medium text-ink hover:bg-paper" aria-label="عرض الموقع باللغة العربية">العربية</a>
+          <a href={c.ui.language.href} lang={c.ui.language.lang} className="rounded-full px-3 py-2 text-sm font-medium text-ink hover:bg-paper" aria-label={c.ui.language.ariaLabel}>{c.ui.language.label}</a>
           <BookCallLink
             short
+            locale={locale}
             className={`@max-xs/navigation:max-md:hidden max-md:min-h-11 max-md:px-4 max-md:text-sm ${open ? "max-md:hidden" : ""}`}
           />
 
@@ -201,9 +203,9 @@ export function Navbar() {
             type="button"
             aria-expanded={open}
             aria-controls="mobile-menu"
-            aria-label={open ? "Close menu" : "Open menu"}
+            aria-label={open ? c.ui.closeMenu : c.ui.openMenu}
             onClick={() => setOpen((v) => !v)}
-            className="relative -mr-2 grid size-12 place-items-center rounded-full transition-colors hover:bg-ink/5 md:hidden"
+            className="relative -me-2 grid size-12 place-items-center rounded-full transition-colors hover:bg-ink/5 md:hidden"
           >
             {/* Two-line burger that folds into an × */}
             <span aria-hidden="true" className="relative block h-3 w-6">
@@ -225,7 +227,7 @@ export function Navbar() {
       <span
         ref={progressRef}
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 bottom-0 h-0.5 origin-left scale-x-0 bg-pink"
+        className={`pointer-events-none absolute inset-x-0 bottom-0 h-0.5 scale-x-0 bg-pink ${rtl ? "origin-right" : "origin-left"}`}
       />
 
       {/* Mobile sheet */}
@@ -251,10 +253,10 @@ export function Navbar() {
                     onClick={(e) => goTo(e, item.href)}
                     className={`group grid min-h-20 grid-cols-[minmax(0,1fr)_auto] items-center gap-3 py-5 ${isActive ? "text-pink-deep" : "text-ink"}`}
                   >
-                    <span className="min-w-0 break-words font-display text-[clamp(2rem,11vw,3.5rem)] leading-none font-light tracking-tight">
+                    <span className={`min-w-0 break-words font-display text-[clamp(2rem,11vw,3.5rem)] font-light tracking-tight ${rtl ? "leading-[1.4]" : "leading-none"}`}>
                       {item.label}
                     </span>
-                    <ArrowUpRight aria-hidden="true" className="size-6 shrink-0 transition-transform duration-300 ease-(--ease-out-quart) group-hover:translate-x-1 group-hover:-translate-y-1" />
+                    <ArrowUpRight aria-hidden="true" className="size-6 shrink-0 transition-transform duration-300 ease-(--ease-out-quart) group-hover:translate-x-1 group-hover:-translate-y-1 rtl:-scale-x-100 rtl:group-hover:-translate-x-1" />
                   </a>
                 </li>
               );
@@ -263,11 +265,11 @@ export function Navbar() {
 
           <div className="mt-auto flex flex-col gap-6 pt-12">
             <p className="font-display text-2xl leading-snug font-light text-ink-soft">
-              {site.tagline.replace(/\s*Nat\.?$/, "")}{" "}
-              <span className="font-script text-4xl leading-none font-normal text-pink">Nat.</span>
+              {c.site.tagline}{" "}
+              <span dir="ltr" className="inline-block font-script text-4xl leading-none font-normal text-pink">Nat.</span>
             </p>
             {site.cta.bookingUrl ? (
-              <BookCallLink className="w-full" />
+              <BookCallLink className="w-full" locale={locale} />
             ) : (
               <LinkButton
                 href={`#${INQUIRY_ANCHOR}`}
@@ -278,7 +280,7 @@ export function Navbar() {
                 className="w-full"
               >
                 <CalendarCheck aria-hidden="true" className="size-4" />
-                {site.cta.primary.label}
+                {c.site.cta.primary.label}
               </LinkButton>
             )}
             <a
@@ -288,8 +290,8 @@ export function Navbar() {
               className="inline-flex h-11 items-center gap-2 self-start text-sm text-ink-soft underline decoration-ink/20 underline-offset-4 hover:text-pink-deep hover:decoration-pink-deep"
             >
               <InstagramIcon aria-hidden="true" className="size-4" />
-              {site.instagram.handle}
-              <span className="sr-only"> (Instagram, opens in a new tab)</span>
+              <span dir="ltr">{site.instagram.handle}</span>
+              <span className="sr-only">{c.ui.instagramNewTab}</span>
             </a>
           </div>
         </div>

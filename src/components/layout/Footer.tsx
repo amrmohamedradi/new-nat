@@ -4,7 +4,7 @@ import { ArrowUp } from "lucide-react";
 import { SignatureWrite } from "@/components/ui/SignatureWrite";
 import { site } from "@/data/site";
 import { BookCallLink } from "@/components/ui/CtaLinks";
-import { navItems } from "@/lib/content";
+import { getCopy, type Locale } from "@/lib/i18n";
 import { FooterCurtain } from "./FooterCurtain";
 import { InstagramIcon } from "./InstagramIcon";
 
@@ -19,22 +19,25 @@ async function CopyrightYear() {
  * The letter's last page. On large screens the page lifts off it like a curtain (see
  * .footer-curtain in globals.css); the closing line ends with the final "Nat." signature.
  */
-export function Footer({ home = "" }: { home?: "" | "/" }) {
+export function Footer({ locale = "en", onOtherPage = false }: { locale?: Locale; onOtherPage?: boolean }) {
+  const c = getCopy(locale);
+  // On the home page links are in-page anchors; elsewhere they lead back to the home page.
+  const prefix = onOtherPage ? c.home : "";
   return (
     <FooterCurtain className="footer-curtain relative isolate overflow-hidden bg-ink text-cream [&_:focus-visible]:outline-cream">
       <div className="mx-auto max-w-7xl px-4 pt-20 pb-8 sm:px-8 sm:pt-28">
         {/* Closing line */}
         <p className="max-w-5xl font-display text-[clamp(2.4rem,6.4vw,6rem)] leading-[1.02] font-light tracking-tight text-balance">
-          Your vision with a touch of{" "}
+          {c.ui.footerLead}{" "}
           <SignatureWrite className="font-script font-normal text-pink">Nat.</SignatureWrite>
         </p>
 
         <div className="mt-14 grid gap-12 border-t border-cream/15 pt-12 sm:mt-20 md:grid-cols-12 md:gap-10">
           <div className="md:col-span-6">
-            <a href={home ? "/" : "#home"} className="inline-block rounded-md">
+            <a href={onOtherPage ? c.home : "#home"} className="inline-block rounded-md">
               <Image
                 src="/brand/logo-white.svg"
-                alt="Nat. — marketing with Nat"
+                alt={c.ui.logoAlt}
                 width={1224}
                 height={728}
                 unoptimized
@@ -42,21 +45,21 @@ export function Footer({ home = "" }: { home?: "" | "/" }) {
               />
             </a>
             <div className="mt-8">
-            <BookCallLink variant="onInk" fromOtherPage={home === "/"} />
+            <BookCallLink variant="onInk" fromOtherPage={onOtherPage} locale={locale} />
             </div>
           </div>
 
           <div className="grid grid-cols-1 gap-8 min-[420px]:grid-cols-2 md:col-span-6">
-            <nav aria-label="Footer">
-              <p className="text-[0.7rem] font-medium tracking-[0.22em] text-cream/65 uppercase">Explore</p>
+            <nav aria-label={c.ui.footerNav}>
+              <p className="text-[0.7rem] font-medium tracking-[0.22em] text-cream/65 uppercase">{c.ui.explore}</p>
               <ul className="mt-4 flex flex-col">
-                {[...navItems, site.contactLink].map((item) => (
+                {[...c.site.nav, c.site.contactLink].map((item) => (
                   <li key={item.href}>
                     <a
-                      href={`${home}${item.href}`}
+                      href={`${prefix}${item.href}`}
                       className="group inline-flex h-11 items-center font-display text-lg text-cream/85 transition-colors hover:text-butter"
                     >
-                      <span className="transition-transform duration-500 ease-(--ease-out-expo) group-hover:translate-x-1.5">
+                      <span className="transition-transform duration-500 ease-(--ease-out-expo) group-hover:translate-x-1.5 rtl:group-hover:-translate-x-1.5">
                         {item.label}
                       </span>
                     </a>
@@ -65,7 +68,7 @@ export function Footer({ home = "" }: { home?: "" | "/" }) {
               </ul>
             </nav>
             <div>
-              <p className="text-[0.7rem] font-medium tracking-[0.22em] text-cream/65 uppercase">Follow</p>
+              <p className="text-[0.7rem] font-medium tracking-[0.22em] text-cream/65 uppercase">{c.ui.follow}</p>
               <a
                 href={site.instagram.url}
                 target="_blank"
@@ -73,8 +76,8 @@ export function Footer({ home = "" }: { home?: "" | "/" }) {
                 className="mt-4 inline-flex min-h-11 max-w-full items-center gap-2 text-cream/85 transition-colors hover:text-butter"
               >
                 <InstagramIcon aria-hidden="true" className="size-4 shrink-0" />
-                <span className="min-w-0 break-words">{site.instagram.handle}</span>
-                <span className="sr-only">(Instagram, opens in a new tab)</span>
+                <span dir="ltr" className="min-w-0 break-words">{site.instagram.handle}</span>
+                <span className="sr-only">{c.ui.instagramNewTab}</span>
               </a>
             </div>
           </div>
@@ -82,11 +85,11 @@ export function Footer({ home = "" }: { home?: "" | "/" }) {
 
         <div className="mt-16 flex items-center justify-between gap-4 border-t border-cream/15 pt-6 text-sm text-cream/60 sm:mt-24">
           <p>
-            © <CopyrightYear /> Nat. All rights reserved.
+            © <CopyrightYear /> {c.ui.rights}
           </p>
           <a
-            href={home ? "#main" : "#home"}
-            aria-label="Back to top"
+            href={onOtherPage ? "#main" : "#home"}
+            aria-label={c.ui.backToTop}
             className="group grid size-12 shrink-0 place-items-center rounded-full ring-1 ring-cream/25 transition-[background-color,color,box-shadow] duration-300 ease-(--ease-out-quart) hover:bg-cream hover:text-ink hover:ring-cream"
           >
             <ArrowUp

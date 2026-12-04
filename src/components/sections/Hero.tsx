@@ -8,9 +8,9 @@ import Image from "next/image";
 import { useRef } from "react";
 import { LinkButton } from "@/components/ui/Button";
 import { BookCallLink } from "@/components/ui/CtaLinks";
-import { hero } from "@/data/hero";
 import { site } from "@/data/site";
 import { sectionShown } from "@/lib/content";
+import { getCopy, type Locale } from "@/lib/i18n";
 
 gsap.registerPlugin(useGSAP, ScrollTrigger);
 
@@ -26,7 +26,9 @@ gsap.registerPlugin(useGSAP, ScrollTrigger);
  *   [data-intro]  the one-time entrance
  * Sizes and positions derive from --ph (the portrait's rendered height), set in globals.css.
  */
-export function Hero() {
+export function Hero({ locale = "en" }: { locale?: Locale }) {
+  const c = getCopy(locale);
+  const { hero } = c;
   const root = useRef<HTMLElement>(null);
 
   useGSAP(
@@ -123,17 +125,17 @@ export function Hero() {
 
   return (
     <section ref={root} id="home" aria-labelledby="hero-title" className="hero relative isolate overflow-hidden">
-      <p className="sr-only">Hello, this is Nat.</p>
+      <p className="sr-only">{c.ui.greetingSentence}</p>
 
       <div className="hero-stage relative mx-auto w-full max-w-7xl [perspective:1400px]">
         {/* Back layer: the start of the sentence, behind Nat */}
         <div aria-hidden="true" data-depth="-24" className="hero-greeting absolute z-0">
           <p data-scroll="greeting" className="font-script leading-[0.95] whitespace-nowrap text-ink">
             <span data-intro="word" className="hero-anim inline-block lg:block">
-              Hello,
+              {c.ui.greeting[0]}
             </span>{" "}
             <span data-intro="word" className="hero-anim inline-block lg:block lg:pr-[0.12em]">
-              this is
+              {c.ui.greeting[1]}
             </span>
           </p>
         </div>
@@ -148,7 +150,7 @@ export function Hero() {
             <div data-intro="photo" className="hero-anim h-full">
               <Image
                 src={site.heroPhoto.src}
-                alt={site.heroPhoto.alt}
+                alt={c.ui.heroPhotoAlt}
                 width={site.heroPhoto.width}
                 height={site.heroPhoto.height}
                 preload
@@ -163,7 +165,7 @@ export function Hero() {
         {/* Front layer: the signature */}
         <div aria-hidden="true" data-depth="36" className="hero-signature pointer-events-none absolute z-20">
           <div data-scroll="signature">
-            <span data-intro="signature" className="hero-anim block font-script leading-none text-pink">
+            <span data-intro="signature" dir="ltr" className="hero-anim block font-script leading-none text-pink">
               <span className="ink-reveal">Nat.</span>
             </span>
           </div>
@@ -182,9 +184,9 @@ export function Hero() {
             {hero.subtitle}
           </p>
           <div id="hero-actions" data-intro="copy" className="hero-anim mt-6 flex flex-wrap items-center gap-3 lg:flex-col lg:items-stretch">
-            <BookCallLink className="max-sm:w-full lg:w-full" />
+            <BookCallLink className="max-sm:w-full lg:w-full" locale={locale} />
             <LinkButton href={sectionShown("caseStudies") ? "#work" : "#services"} variant="ghost" className="max-sm:w-full lg:w-full">
-              {site.cta.secondary.label}
+              {c.site.cta.secondary.label}
               <ArrowDown
                 aria-hidden="true"
                 className="size-4 transition-transform duration-300 ease-(--ease-out-quart) group-hover:translate-y-0.5"
@@ -203,7 +205,7 @@ export function Hero() {
 
         <div
           data-intro="copy"
-          className="hero-anim absolute right-8 bottom-[5%] z-30 hidden w-[min(17rem,22%)] text-right lg:block"
+          className="hero-note hero-anim absolute right-8 bottom-[5%] z-30 hidden w-[min(17rem,22%)] text-right lg:block"
         >
           <ul className="grid gap-2.5 text-sm leading-snug text-ink-soft">
             {hero.trustPoints.map((point) => (
@@ -219,8 +221,8 @@ export function Hero() {
             rel="noopener noreferrer"
             className="mt-4 inline-flex min-h-11 items-center gap-2 text-sm text-ink-soft underline decoration-ink/20 underline-offset-4 transition-colors hover:text-pink-deep hover:decoration-pink-deep"
           >
-            {site.instagram.handle}
-            <span className="sr-only"> (Instagram, opens in a new tab)</span>
+            <span dir="ltr">{site.instagram.handle}</span>
+            <span className="sr-only">{c.ui.instagramNewTab}</span>
           </a>
         </div>
       </div>

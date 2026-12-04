@@ -6,18 +6,20 @@ import { SignatureWrite } from "@/components/ui/SignatureWrite";
 import { StaggerIn } from "@/components/ui/StaggerIn";
 import { site } from "@/data/site";
 import { INQUIRY_ANCHOR } from "@/lib/select-service";
-import { contactChannels, contactSection } from "@/data/contact";
+import { contactChannels } from "@/data/contact";
+import { getCopy, type Locale } from "@/lib/i18n";
 
 /**
  * The reply. The section is its own sheet (deeper paper, rounded top) after the services;
  * Nat's note and sign-off sit on the left, and the form on the right is the visitor's
  * letter back, opening with "Dear Nat,". Stacked on mobile.
  */
-const whatsappUrl = contactChannels.whatsappNumber
-  ? `https://wa.me/${contactChannels.whatsappNumber.replace(/\D/g, "")}?text=${encodeURIComponent(contactChannels.whatsappMessage)}`
-  : "";
-
-export function ContactSection() {
+export function ContactSection({ locale = "en" }: { locale?: Locale }) {
+  const c = getCopy(locale);
+  const { contactSection } = c;
+  const whatsappUrl = contactChannels.whatsappNumber
+    ? `https://wa.me/${contactChannels.whatsappNumber.replace(/\D/g, "")}?text=${encodeURIComponent(c.whatsappMessage)}`
+    : "";
   return (
     <section
       id="contact"
@@ -36,7 +38,7 @@ export function ContactSection() {
             id={INQUIRY_ANCHOR}
             className="lg:col-start-2 lg:row-span-2 lg:row-start-1 rounded-[2rem] bg-cream p-5 shadow-panel ring-1 ring-ink/10 sm:p-8 lg:p-10"
           >
-            <InquiryForm />
+            <InquiryForm locale={locale} />
           </StaggerIn>
           <Reveal className="lg:sticky lg:top-28 lg:col-start-1 lg:row-start-2 lg:self-start">
             <div className="max-w-md border-t border-ink/15 pt-6">
@@ -53,7 +55,7 @@ export function ContactSection() {
             </div>
             {/* The letter's sign-off: the one script moment in this section. */}
             <p className="mt-8 flex flex-col items-start gap-4 font-display text-xl font-light text-ink-soft">
-              Speak soon,
+              {c.ui.speakSoon}
               <SignatureWrite className="mt-1 block font-script text-7xl leading-none font-normal text-pink-deep lg:text-8xl">
                 Nat.
               </SignatureWrite>
@@ -63,14 +65,14 @@ export function ContactSection() {
                 {whatsappUrl ? (
                   <a href={whatsappUrl} target="_blank" rel="noopener noreferrer" className={buttonClasses("ghost")}>
                     <MessageCircle aria-hidden="true" className="size-4" />
-                    Chat on WhatsApp
-                    <span className="sr-only"> (opens in a new tab)</span>
+                    {c.ui.whatsapp}
+                    <span className="sr-only">{c.ui.newTab}</span>
                   </a>
                 ) : null}
                 {contactChannels.email ? (
                   <a href={`mailto:${contactChannels.email}`} className={buttonClasses("ghost")}>
                     <Mail aria-hidden="true" className="size-4" />
-                    Email me
+                    {c.ui.emailMe}
                   </a>
                 ) : null}
               </div>
@@ -81,12 +83,12 @@ export function ContactSection() {
               rel="noopener noreferrer"
               className="group mt-8 inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-ink underline decoration-ink/25 underline-offset-4 transition-colors hover:text-pink-deep hover:decoration-pink-deep"
             >
-              Prefer Instagram? {site.instagram.handle}
+              {c.ui.preferInstagram} <span dir="ltr">{site.instagram.handle}</span>
               <ArrowUpRight
                 aria-hidden
-                className="size-4 transition-transform duration-300 ease-(--ease-out-quart) group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                className="size-4 transition-transform duration-300 ease-(--ease-out-quart) group-hover:translate-x-0.5 group-hover:-translate-y-0.5 rtl:-scale-x-100 rtl:group-hover:-translate-x-0.5"
               />
-              <span className="sr-only">(opens in a new tab)</span>
+              <span className="sr-only">{c.ui.newTab}</span>
             </a>
           </Reveal>
         </div>

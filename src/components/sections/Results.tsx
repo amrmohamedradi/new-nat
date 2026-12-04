@@ -1,10 +1,12 @@
 import { ArrowRight } from "lucide-react";
 import { DemoBadge, DemoNote } from "@/components/ui/Demo";
-import { results } from "@/data/results";
-import { visibleMetrics } from "@/lib/content";
+import { getCopy, type Locale } from "@/lib/i18n";
 
 /** How performance is reported, on an ink sheet. Demo metrics are labelled one by one and as a whole. */
-export function Results() {
+export function Results({ locale = "en" }: { locale?: Locale }) {
+  const c = getCopy(locale);
+  const { results } = c;
+  const visibleMetrics = results.metrics;
   const anyDemo = visibleMetrics.some((m) => m.demo);
   return (
     <section aria-labelledby="results-title" className="px-4 py-6 sm:px-6 lg:px-8">
@@ -21,15 +23,15 @@ export function Results() {
             <div key={metric.id} className="flex flex-col bg-ink p-6 sm:p-8">
               <dt className="order-2 mt-3 font-medium text-cream">{metric.label}</dt>
               <dd className="order-1 flex items-start justify-between gap-3">
-                <span className="font-display text-[clamp(2.6rem,5vw,3.75rem)] leading-none font-light tracking-tight">{metric.value}</span>
-                {metric.demo ? <DemoBadge label="Illustrative" tone="cream" /> : null}
+                <span className="font-display text-[clamp(2.6rem,5vw,3.75rem)] leading-none font-light tracking-tight" dir="ltr">{metric.value}</span>
+                {metric.demo ? <DemoBadge label={c.ui.illustrative} tone="cream" /> : null}
               </dd>
               {metric.from && metric.to ? (
                 <dd className="order-3 mt-3 flex items-center gap-2 text-sm text-cream/75">
-                  <span className="sr-only">From </span>
+                  <span className="sr-only">{c.ui.from}</span>
                   {metric.from}
-                  <ArrowRight aria-hidden="true" className="size-3.5" />
-                  <span className="sr-only"> to </span>
+                  <ArrowRight aria-hidden="true" className="size-3.5 rtl:-scale-x-100" />
+                  <span className="sr-only">{c.ui.to}</span>
                   {metric.to}
                 </dd>
               ) : null}

@@ -1,6 +1,7 @@
 import Image from "next/image";
 import type { CaseStudy } from "@/data/caseStudies";
 import type { ServiceAccent } from "@/data/services";
+import type { Locale } from "@/lib/i18n";
 
 const accentSurface: Record<ServiceAccent, string> = { butter: "bg-butter", lime: "bg-lime", sky: "bg-sky", lilac: "bg-lilac" };
 
@@ -8,7 +9,17 @@ const accentSurface: Record<ServiceAccent, string> = { butter: "bg-butter", lime
  * A case study's cover: the project photo when `thumbnail.src` is set, otherwise a typeset
  * stationery sheet built from `cover` (decorative, so it is hidden from screen readers).
  */
-export function CaseCover({ study, priority = false, sizes = "(min-width: 1024px) 33vw, 100vw" }: { study: CaseStudy; priority?: boolean; sizes?: string }) {
+export function CaseCover({
+  study,
+  priority = false,
+  sizes = "(min-width: 1024px) 33vw, 100vw",
+  locale = "en",
+}: {
+  study: CaseStudy;
+  priority?: boolean;
+  sizes?: string;
+  locale?: Locale;
+}) {
   if (study.thumbnail?.src) {
     return (
       <div className="relative aspect-[4/3] overflow-hidden rounded-[1.75rem] bg-paper">
@@ -26,7 +37,7 @@ export function CaseCover({ study, priority = false, sizes = "(min-width: 1024px
       <p className="font-display text-[clamp(1.6rem,12cqw,4.5rem)] leading-[0.95] font-light tracking-tight text-balance text-ink">{study.cover.headline}</p>
       <div className="flex items-end justify-between gap-4 border-t border-ink/20 pt-[2.5cqw]">
         <p className="max-w-[60%] text-[clamp(10px,3.2cqw,13px)] leading-snug text-ink-soft">{study.cover.caption}</p>
-        <span className="font-display text-[clamp(1.2rem,8cqw,2.5rem)] leading-none font-light text-ink">Aa</span>
+        <span className="font-display text-[clamp(1.2rem,8cqw,2.5rem)] leading-none font-light text-ink">{locale === "ar" ? "أب" : "Aa"}</span>
       </div>
       </div>
     </div>

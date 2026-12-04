@@ -18,7 +18,7 @@ Everything a visitor reads comes from `src/data/`. You can change the site there
 | `src/data/pricing.ts` | Engagement models and prices |
 | `src/data/faqs.ts` | Questions and answers |
 | `src/data/contact.ts` | Final call to action, contact section, WhatsApp/email, form options and destination |
-| `src/data/arabic.ts` | Arabic copy for `/ar` |
+| `src/data/arabic.ts` | Arabic words for `/ar` and `/ar/work/<slug>`: every section, matched to the English items by `id` / `slug`. Switches, hidden and demo flags come from the English files, so both languages always show the same sections |
 
 Lists can be reordered by moving entries, shortened by deleting entries and extended by copying an entry.
 

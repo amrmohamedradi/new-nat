@@ -17,7 +17,7 @@ import {
 import { site } from "@/data/site";
 import { inquiryForm } from "@/data/contact";
 import { SELECT_SERVICE_EVENT, SELECT_START_EVENT } from "@/lib/select-service";
-import { arabicServices } from "@/data/arabic";
+import { getCopy } from "@/lib/i18n";
 
 type TextField = Exclude<InquiryField, "services">;
 type Values = Record<TextField, string> & { services: string[] };
@@ -203,7 +203,7 @@ export function InquiryForm({ locale = "en" }: { locale?: "en" | "ar" }) {
   const uid = useId();
   const id = (field: string) => `${uid}-${field}`;
   const serviceName = (serviceId: string) =>
-    serviceId === NOT_SURE_ID ? t.notSure : ar ? arabicServices[serviceId]?.title ?? getServiceTitle(serviceId) : getServiceTitle(serviceId);
+    serviceId === NOT_SURE_ID ? t.notSure : ar ? getCopy("ar").allServices.find((s) => s.id === serviceId)?.title ?? getServiceTitle(serviceId) : getServiceTitle(serviceId);
 
   const [values, setValues] = useState<Values>(EMPTY);
   const [errors, setErrors] = useState<Errors>({});

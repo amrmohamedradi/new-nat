@@ -1,7 +1,8 @@
 import { Disclosure } from "@/components/ui/Disclosure";
-import { faqs } from "@/data/faqs";
+import { getCopy, type Locale } from "@/lib/i18n";
 
-export function Faq() {
+export function Faq({ locale = "en" }: { locale?: Locale }) {
+  const { faqs } = getCopy(locale);
   return (
     <section id="faq" aria-labelledby="faq-title" className="px-4 py-20 sm:px-8 sm:py-28">
       <div className="mx-auto grid max-w-7xl gap-10 lg:grid-cols-12 lg:gap-16">

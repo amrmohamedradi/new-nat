@@ -3,13 +3,14 @@
 import { useEffect, useState } from "react";
 import { BookCallLink } from "@/components/ui/CtaLinks";
 import { INQUIRY_ANCHOR } from "@/lib/select-service";
+import type { Locale } from "@/lib/i18n";
 
 /**
  * Phones only: a bottom bar with the main action whenever the hero's own buttons are off screen
  * (including on arrival, when they sit below the fold). It steps
  * aside while the contact form is on screen and while the mobile menu is open.
  */
-export function StickyCta() {
+export function StickyCta({ locale = "en" }: { locale?: Locale }) {
   const [heroActionsOff, setHeroActionsOff] = useState(false);
   const [formVisible, setFormVisible] = useState(false);
 
@@ -43,7 +44,7 @@ export function StickyCta() {
       aria-hidden={!shown}
       inert={!shown}
     >
-      <BookCallLink className="w-full" />
+      <BookCallLink className="w-full" locale={locale} />
     </div>
   );
 }

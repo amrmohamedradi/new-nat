@@ -2,7 +2,8 @@ import { ArrowUpRight, Check } from "lucide-react";
 import { SignatureWrite } from "@/components/ui/SignatureWrite";
 import { Reveal } from "@/components/ui/Reveal";
 import { ServiceIcon } from "@/components/ui/ServiceIcon";
-import { NOT_SURE_ID, services, servicesSection, type ServiceAccent } from "@/data/services";
+import { NOT_SURE_ID, type ServiceAccent } from "@/data/services";
+import { getCopy, type Locale } from "@/lib/i18n";
 import { InquireLink, SelectServiceButton } from "./InquireLink";
 
 // Static class names so Tailwind can see them.
@@ -17,7 +18,9 @@ const accentSurface: Record<ServiceAccent, string> = {
  * Services as numbered stationery sheets, one pastel per service. Each card leads with the
  * problem it solves, then what Nat does and what the client receives. Nothing is hover-only.
  */
-export function Services() {
+export function Services({ locale = "en" }: { locale?: Locale }) {
+  const c = getCopy(locale);
+  const { services, servicesSection } = c;
   return (
     <section id="services" aria-labelledby="services-title" className="relative py-24 sm:py-32">
       <div className="mx-auto max-w-7xl px-4 sm:px-8">
@@ -28,7 +31,11 @@ export function Services() {
               className="font-display text-[clamp(2.4rem,6.5vw,5rem)] leading-[1.02] font-medium tracking-tight text-balance text-ink"
             >
               {servicesSection.heading}{" "}
-              <SignatureWrite className="font-script font-normal text-pink">{servicesSection.headingScript}</SignatureWrite>
+              {locale === "ar" ? (
+                <span className="text-pink-deep">{servicesSection.headingScript}</span>
+              ) : (
+                <SignatureWrite className="font-script font-normal text-pink">{servicesSection.headingScript}</SignatureWrite>
+              )}
             </h2>
           </div>
           <div className="md:col-span-4 md:pb-3">
@@ -57,14 +64,14 @@ export function Services() {
                 <h3 id={`service-${service.id}`} className="mt-8 font-display text-2xl leading-tight font-semibold tracking-tight text-balance text-ink sm:text-[1.9rem]">
                   {service.title}
                 </h3>
-                <p className="mt-4 border-l-2 border-ink/30 pl-4 font-display text-lg leading-snug text-ink">
-                  <span className="sr-only">The problem: </span>
+                <p className="mt-4 border-s-2 border-ink/30 ps-4 font-display text-lg leading-snug text-ink">
+                  <span className="sr-only">{c.ui.theProblem}</span>
                   {service.problem}
                 </p>
                 <p className="mt-4 text-base leading-relaxed text-ink-soft">{service.description}</p>
 
                 <div className="mt-6 border-t border-ink/15 pt-5">
-                  <p className="text-sm font-medium text-ink">What you get</p>
+                  <p className="text-sm font-medium text-ink">{c.ui.whatYouGet}</p>
                   <ul className="mt-3 grid gap-2 text-[0.95rem] text-ink sm:grid-cols-2">
                     {service.deliverables.map((item) => (
                       <li key={item} className="flex items-start gap-2">
@@ -76,12 +83,12 @@ export function Services() {
                 </div>
 
                 <p className="mt-5 text-sm leading-relaxed text-ink-soft">
-                  <span className="font-medium text-ink">Best for: </span>
+                  <span className="font-medium text-ink">{c.ui.bestFor}</span>
                   {service.forWho}
                 </p>
 
                 <div className="mt-auto pt-7">
-                  <InquireLink serviceId={service.id} serviceTitle={service.title} />
+                  <InquireLink serviceId={service.id} serviceTitle={service.title} locale={locale} />
                 </div>
               </article>
             </Reveal>
@@ -96,7 +103,7 @@ export function Services() {
             {servicesSection.notSure.cta}
             <ArrowUpRight
               aria-hidden="true"
-              className="size-4 transition-transform duration-300 ease-(--ease-out-quart) group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+              className="size-4 transition-transform duration-300 ease-(--ease-out-quart) group-hover:translate-x-0.5 group-hover:-translate-y-0.5 rtl:-scale-x-100 rtl:group-hover:-translate-x-0.5"
             />
           </SelectServiceButton>
         </div>
