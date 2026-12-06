@@ -251,7 +251,7 @@ describe("InquiryForm", () => {
 
   it("sets how to start when a call or inquiry button elsewhere is used", async () => {
     render(<InquiryForm />);
-    expect(screen.getByRole("radio", { name: /book a free discovery call/i })).toBeChecked();
+    expect(screen.getByRole("radio", { name: /book a discovery call/i })).toBeChecked();
     act(() => selectStart("email"));
     await waitFor(() => expect(screen.getByRole("radio", { name: /reply by email first/i })).toBeChecked());
   });

@@ -59,7 +59,7 @@ export const site = {
   // Calls to action used across the page.
   cta: {
     // "Free" is a promise: Nat must confirm she offers a free first call.
-    primary: { label: "Book a Free Discovery Call", short: "Book a Call" },
+    primary: { label: "Book a Discovery Call", short: "Book a Call" },
     secondary: { label: "Explore Our Work" },
     inquiry: { label: "Send an Inquiry" },
     // Optional scheduling link (Calendly, Cal.com, Google appointment page...).

@@ -22,7 +22,7 @@ describe("buildInquiryEmail", () => {
       { ...inquiry, phone: "+20 100 123 4567", company: "Olive <Oak>", website: "https://example.com", budget: "500-1500" },
       submittedAt,
     );
-    expect(text).toContain("Wants to start with: Book a free discovery call");
+    expect(text).toContain("Wants to start with: Book a discovery call");
     expect(text).toContain("Phone / WhatsApp: +20 100 123 4567");
     expect(text).toContain("Company: Olive <Oak>");
     expect(text).toContain("Website: https://example.com");

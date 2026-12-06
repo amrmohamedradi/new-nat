@@ -13,7 +13,7 @@
 export const servicesSection = {
   heading: "Here's what we can work on",
   headingScript: "together",
-  intro: "Pick one service or combine several. Every project is scoped around you: we agree the scope, deliverables, timing and price together before any work starts.",
+  intro: "Choose where you'd like to start.",
   notSure: { lead: "Not sure where to begin?", rest: "Let's figure it out together.", cta: "Help Me Choose" },
 };
 
@@ -51,7 +51,7 @@ export const allServices: Service[] = [
     accent: "butter",
     problem: "You’re doing a lot of marketing, but you can’t tell what is actually working.",
     description:
-      "We look at your audience, your offer and your competitors, then turn them into a focused plan: what to say, where to say it and what to do first.",
+      "A clear direction and practical marketing plan for your brand.",
     forWho: "You have a brand or an idea and need a clear direction before spending more time or money.",
     deliverables: ["Audience and competitor review", "Positioning and key messages", "A prioritised marketing plan", "Next steps you can act on"],
   },
@@ -63,7 +63,7 @@ export const allServices: Service[] = [
     accent: "lime",
     problem: "You post regularly, but people don’t remember you or understand what you offer.",
     description:
-      "For creators, founders and professionals: define what you want to be known for, how you sound and what to share, so your profile attracts the right people instead of just followers.",
+      "A personal brand and online presence that feel like you.",
     forWho: "You are the face of your business and want your online presence to bring opportunities.",
     deliverables: ["Personal brand positioning", "Voice and tone guide", "Content pillars and post ideas", "Profile and bio optimisation"],
   },
@@ -75,7 +75,7 @@ export const allServices: Service[] = [
     accent: "sky",
     problem: "Your look doesn’t match the quality of what you sell.",
     description:
-      "A visual identity and packaging direction that tell one consistent story, so your brand looks as good as your product and is recognised at a glance.",
+      "A cohesive visual identity and packaging for your brand.",
     forWho: "You are launching a product or your current identity no longer fits the business.",
     deliverables: ["Visual identity direction", "Colour and typography system", "Packaging concepts", "Brand usage guidelines"],
   },
@@ -87,7 +87,7 @@ export const allServices: Service[] = [
     accent: "lilac",
     problem: "You want people to experience your brand, not just scroll past it.",
     description:
-      "An activation, launch or event concept built around your audience, so people meet your brand in person and remember it afterwards.",
+      "Experiences and events that bring your brand to life.",
     forWho: "You have a launch, an opening or a moment you want people to talk about.",
     deliverables: ["Event or activation concept", "Audience journey and key moments", "Creative touchpoints and materials", "Planning checklist"],
   },

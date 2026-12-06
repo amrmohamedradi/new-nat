@@ -40,7 +40,7 @@ export const faqs = {
     {
       question: "How can I start working with you?",
       answer:
-        "Book a free discovery call or send an inquiry using the form below. I reply by email to arrange a time. Sending an inquiry starts a conversation; it doesn't commit you to anything.",
+        "Book a discovery call or send an inquiry using the form below. I reply by email to arrange a time. Sending an inquiry starts a conversation; it doesn't commit you to anything.",
     },
   ],
 };

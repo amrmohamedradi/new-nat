@@ -3,7 +3,7 @@
 import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { ArrowDown, Check } from "lucide-react";
+import { ArrowDown } from "lucide-react";
 import Image from "next/image";
 import { useRef } from "react";
 import { LinkButton } from "@/components/ui/Button";
@@ -196,7 +196,6 @@ export function Hero({ locale = "en" }: { locale?: Locale }) {
           <ul data-intro="copy" className="hero-anim mt-6 grid gap-2 text-sm text-ink-soft lg:hidden">
             {hero.trustPoints.map((point) => (
               <li key={point} className="flex items-start gap-2">
-                <Check aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-pink-deep" />
                 {point}
               </li>
             ))}
@@ -211,7 +210,6 @@ export function Hero({ locale = "en" }: { locale?: Locale }) {
             {hero.trustPoints.map((point) => (
               <li key={point} className="flex items-start justify-end gap-2">
                 {point}
-                <Check aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-pink-deep" />
               </li>
             ))}
           </ul>

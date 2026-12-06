@@ -21,7 +21,7 @@ export const trust = {
   stats: [
     { id: "projects", value: "40+", label: "Projects completed", demo: true },
     { id: "clients", value: "25+", label: "Clients and personal brands", demo: true },
-    { id: "years", value: "5", label: "Years of experience", demo: true },
+    { id: "years", value: "10+", label: "Years of experience" },
     { id: "industries", value: "10+", label: "Industries served", demo: true },
   ] satisfies Stat[] as Stat[],
   logosLabel: "Brands I have worked with",

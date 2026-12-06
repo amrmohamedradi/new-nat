@@ -161,7 +161,7 @@ const COPY = {
     letterhead: "عزيزتي نات،",
     replyNote: "سأرد عبر البريد الإلكتروني",
     start: "طريقة البدء المفضلة",
-    startOptions: { call: "حجز مكالمة تعارف مجانية", email: "الرد عبر البريد أولًا" } as Record<string, string>,
+    startOptions: { call: "حجز مكالمة تعارف", email: "الرد عبر البريد أولًا" } as Record<string, string>,
     fullName: "الاسم الكامل",
     email: "البريد الإلكتروني",
     phone: "الهاتف / واتساب",
@@ -520,7 +520,7 @@ export function InquiryForm({ locale = "en" }: { locale?: "en" | "ar" }) {
         />
       </div>
 
-      {/* How to start: set by "Book a Free Discovery Call" / "Send an Inquiry" buttons too. */}
+      {/* How to start: set by "Book a Discovery Call" / "Send an Inquiry" buttons too. */}
       <fieldset data-field>
         <legend className={label}>{t.start}</legend>
         <div className="grid gap-2.5 sm:grid-cols-2">
