@@ -16,6 +16,7 @@ export const arabic = {
     cta: {
       primary: { label: "حجز مكالمة تعارف مجانية", short: "حجز مكالمة" },
       secondary: { label: "مشاهدة الأعمال" },
+      secondaryServices: { label: "مشاهدة الخدمات" },
       inquiry: { label: "إرسال استفسار" },
     },
     // Keyed by the English nav href.

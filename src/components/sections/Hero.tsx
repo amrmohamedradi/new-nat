@@ -186,7 +186,7 @@ export function Hero({ locale = "en" }: { locale?: Locale }) {
           <div id="hero-actions" data-intro="copy" className="hero-anim mt-6 flex flex-wrap items-center gap-3 lg:flex-col lg:items-stretch">
             <BookCallLink className="max-sm:w-full lg:w-full" locale={locale} />
             <LinkButton href={sectionShown("caseStudies") ? "#work" : "#services"} variant="ghost" className="max-sm:w-full lg:w-full">
-              {c.site.cta.secondary.label}
+              {sectionShown("caseStudies") ? c.site.cta.secondary.label : c.site.cta.secondaryServices.label}
               <ArrowDown
                 aria-hidden="true"
                 className="size-4 transition-transform duration-300 ease-(--ease-out-quart) group-hover:translate-y-0.5"

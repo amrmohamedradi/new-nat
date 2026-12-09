@@ -24,7 +24,7 @@ Lists can be reordered by moving entries, shortened by deleting entries and exte
 
 ## Switches
 
-- **Whole sections:** `site.sections` in `site.ts`. For example, `pricing: false` removes the pricing section and its menu link.
+- **Whole sections:** `site.sections` in `site.ts`. For example, `pricing: false` removes the pricing section and its menu link. Currently off: about ("Why work with Nat"), caseStudies (also hides the `/work` pages) and results, as well as pricing.
 - **One item:** add `hidden: true` to a stat, logo, case study, metric or testimonial.
 - **One service:** `enabled: true/false` in `services.ts`. Disabled services disappear from the cards, the form and the emails.
 - **Pricing section:** off (`site.sections.pricing = false`): the site publishes no prices. To bring back the engagement models, set it to `true`; prices stay hidden unless `pricing.showPrices` is `true`. Each model also has its own `enabled`.

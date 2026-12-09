@@ -32,10 +32,10 @@ export const site = {
   sections: {
     trust: true,
     services: true,
-    about: true,
+    about: false, // Off: "Why work with Nat" is hidden.
     process: true,
-    caseStudies: true,
-    results: true,
+    caseStudies: false, // Off: case studies, their menu link and their /work pages are hidden.
+    results: false, // Off: "Results you can see" is hidden.
     testimonials: true,
     pricing: false, // Off: no prices or engagement models are published on the site.
     faq: true,
@@ -61,6 +61,8 @@ export const site = {
     // "Free" is a promise: Nat must confirm she offers a free first call.
     primary: { label: "Book a Free Discovery Call", short: "Book a Call" },
     secondary: { label: "Explore Our Work" },
+    // Used instead of `secondary` while the case studies section is off (the button then goes to the services).
+    secondaryServices: { label: "Explore Our Services" },
     inquiry: { label: "Send an Inquiry" },
     // Optional scheduling link (Calendly, Cal.com, Google appointment page...).
     // Empty: the call buttons open the inquiry form with "Book a discovery call" chosen.

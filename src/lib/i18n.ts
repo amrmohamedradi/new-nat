@@ -143,7 +143,7 @@ function buildEnglish() {
     ui: ui.en,
     site: {
       tagline: site.tagline.replace(/\s*Nat\.?$/, ""),
-      cta: site.cta as { primary: { label: string; short: string }; secondary: { label: string }; inquiry: { label: string } },
+      cta: site.cta as { primary: { label: string; short: string }; secondary: { label: string }; secondaryServices: { label: string }; inquiry: { label: string } },
       nav: navItems.map((item) => ({ label: item.label as string, href: item.href as string })),
       contactLink: { label: site.contactLink.label as string, href: site.contactLink.href as string },
     },
@@ -251,6 +251,7 @@ export function caseStudyPath(locale: Locale, slug: string) {
 
 /** A visible case study by slug, in the given language (undefined if hidden or demo is off). */
 export function getLocalizedCaseStudy(locale: Locale, slug: string) {
+  if (!site.sections.caseStudies) return undefined; // section off: the pages are hidden too
   return getCopy(locale).caseStudies.find((c) => c.slug === slug);
 }
 
