@@ -54,7 +54,12 @@ export function Hero({ locale = "en" }: { locale?: Locale }) {
           .fromTo(
             q("[data-intro='signature']"),
             { "--ink": "0%", filter: "blur(6px)" },
-            { "--ink": "118%", filter: "blur(0px)", duration: 1.8, ease: "power2.inOut" },
+            {
+              "--ink": "118%",
+              filter: "blur(0px)",
+              duration: 1.8,
+              ease: "power2.inOut",
+            },
             0.8,
           )
           // Opacity arrives quickly alongside, so the stroke (not a fade) carries the reveal.
@@ -72,100 +77,154 @@ export function Hero({ locale = "en" }: { locale?: Locale }) {
           );
 
         // Scrolling away: the sentence parts around her, the portrait sinks.
-        const scrub = { trigger: root.current, start: "top top", end: "bottom top", scrub: 0.6 };
-        gsap.to(q("[data-scroll='greeting']"), { xPercent: -14, yPercent: -40, ease: "none", scrollTrigger: scrub });
+        const scrub = {
+          trigger: root.current,
+          start: "top top",
+          end: "bottom top",
+          scrub: 0.6,
+        };
+        gsap.to(q("[data-scroll='greeting']"), {
+          xPercent: -14,
+          yPercent: -40,
+          ease: "none",
+          scrollTrigger: scrub,
+        });
         // Nat stays planted on the section edge (no vertical drift), so no gap ever opens beneath her.
-        gsap.to(q("[data-scroll='photo']"), { scale: 0.97, ease: "none", scrollTrigger: scrub });
-        gsap.to(q("[data-scroll='signature']"), { xPercent: 12, yPercent: -60, ease: "none", scrollTrigger: scrub });
+        gsap.to(q("[data-scroll='photo']"), {
+          scale: 0.97,
+          ease: "none",
+          scrollTrigger: scrub,
+        });
+        gsap.to(q("[data-scroll='signature']"), {
+          xPercent: 12,
+          yPercent: -60,
+          ease: "none",
+          scrollTrigger: scrub,
+        });
       });
 
       // Pointer parallax with a gentle 3D turn of the portrait. Desktop mice and trackpads only.
-      mm.add("(prefers-reduced-motion: no-preference) and (pointer: fine)", () => {
-        const section = root.current;
-        if (!section) return;
-        const layers = q("[data-depth]").map((el) => {
-          const depth = Number((el as HTMLElement).dataset.depth);
-          const tilt = el.hasAttribute("data-tilt");
-          return {
-            depth,
-            x: gsap.quickTo(el, "x", { duration: 1, ease: "power3.out" }),
-            y: gsap.quickTo(el, "y", { duration: 1, ease: "power3.out" }),
-            // Turn left/right only: tilting forward/back would lift her base off the section edge.
-            ry: tilt ? gsap.quickTo(el, "rotationY", { duration: 1.2, ease: "power3.out" }) : null,
+      mm.add(
+        "(prefers-reduced-motion: no-preference) and (pointer: fine)",
+        () => {
+          const section = root.current;
+          if (!section) return;
+          const layers = q("[data-depth]").map((el) => {
+            const depth = Number((el as HTMLElement).dataset.depth);
+            const tilt = el.hasAttribute("data-tilt");
+            return {
+              depth,
+              x: gsap.quickTo(el, "x", { duration: 1, ease: "power3.out" }),
+              y: gsap.quickTo(el, "y", { duration: 1, ease: "power3.out" }),
+              // Turn left/right only: tilting forward/back would lift her base off the section edge.
+              ry: tilt
+                ? gsap.quickTo(el, "rotationY", {
+                    duration: 1.2,
+                    ease: "power3.out",
+                  })
+                : null,
+            };
+          });
+          const move = (e: PointerEvent) => {
+            const r = section.getBoundingClientRect();
+            const nx = (e.clientX - r.left) / r.width - 0.5;
+            const ny = (e.clientY - r.top) / r.height - 0.5;
+            for (const l of layers) {
+              l.x(nx * l.depth);
+              // The portrait (tilt layer) only moves sideways; vertical drift would open a gap at its base.
+              if (!l.ry) l.y(ny * l.depth * 0.6);
+              l.ry?.(nx * 8);
+            }
           };
-        });
-        const move = (e: PointerEvent) => {
-          const r = section.getBoundingClientRect();
-          const nx = (e.clientX - r.left) / r.width - 0.5;
-          const ny = (e.clientY - r.top) / r.height - 0.5;
-          for (const l of layers) {
-            l.x(nx * l.depth);
-            // The portrait (tilt layer) only moves sideways; vertical drift would open a gap at its base.
-            if (!l.ry) l.y(ny * l.depth * 0.6);
-            l.ry?.(nx * 8);
-          }
-        };
-        const leave = () => {
-          for (const l of layers) {
-            l.x(0);
-            l.y(0);
-            l.ry?.(0);
-          }
-        };
-        section.addEventListener("pointermove", move);
-        section.addEventListener("pointerleave", leave);
-        return () => {
-          section.removeEventListener("pointermove", move);
-          section.removeEventListener("pointerleave", leave);
-        };
-      });
+          const leave = () => {
+            for (const l of layers) {
+              l.x(0);
+              l.y(0);
+              l.ry?.(0);
+            }
+          };
+          section.addEventListener("pointermove", move);
+          section.addEventListener("pointerleave", leave);
+          return () => {
+            section.removeEventListener("pointermove", move);
+            section.removeEventListener("pointerleave", leave);
+          };
+        },
+      );
     },
     { scope: root },
   );
 
   return (
-    <section ref={root} id="home" aria-labelledby="hero-title" className="hero relative isolate overflow-hidden">
+    <section
+      ref={root}
+      id="home"
+      aria-labelledby="hero-title"
+      className="hero relative isolate overflow-hidden"
+    >
       <p className="sr-only">{c.ui.greetingSentence}</p>
 
       <div className="hero-stage relative mx-auto w-full max-w-7xl [perspective:1400px]">
         {/* Back layer: the start of the sentence, behind Nat */}
-        <div aria-hidden="true" data-depth="-24" className="hero-greeting absolute z-0">
-          <p data-scroll="greeting" className="font-script leading-[0.95] whitespace-nowrap text-ink">
+        <div
+          aria-hidden="true"
+          data-depth="-24"
+          className="hero-greeting absolute z-0"
+        >
+          <p
+            data-scroll="greeting"
+            className="font-script leading-[0.95] whitespace-nowrap text-ink"
+          >
             <span data-intro="word" className="hero-anim inline-block lg:block">
               {c.ui.greeting[0]}
             </span>{" "}
-            <span data-intro="word" className="hero-anim inline-block lg:block lg:pr-[0.12em]">
+            <span
+              data-intro="word"
+              className="hero-anim inline-block lg:block lg:pr-[0.12em]"
+            >
               {c.ui.greeting[1]}
             </span>
           </p>
         </div>
 
         {/* Middle layer: Nat herself */}
-        <div
-          data-depth="14"
-          data-tilt
-          className="hero-photo absolute bottom-0 left-1/2 z-10 -translate-x-1/2 [transform-style:preserve-3d]"
-        >
-          <div data-scroll="photo" className="h-full origin-bottom">
-            <div data-intro="photo" className="hero-anim h-full">
-              <Image
-                src={site.heroPhoto.src}
-                alt={c.ui.heroPhotoAlt}
-                width={site.heroPhoto.width}
-                height={site.heroPhoto.height}
-                preload
-                sizes="(min-width: 1680px) 900px, (min-width: 1024px) 560px, (min-width: 640px) 420px, 70vw"
-                className="hero-cutout h-full w-auto max-w-none select-none"
-                draggable={false}
-              />
+        {/* Centring lives on this outer box; the pointer motion goes on the inner one. GSAP owns the
+            inner box's transform, so a CSS translate there would be overwritten and Nat would jump sideways. */}
+        <div className="hero-photo absolute bottom-0 left-1/2 z-10 -translate-x-1/2 [transform-style:preserve-3d]">
+          <div
+            data-depth="14"
+            data-tilt
+            className="h-full [transform-style:preserve-3d]"
+          >
+            <div data-scroll="photo" className="h-full origin-bottom">
+              <div data-intro="photo" className="hero-anim h-full">
+                <Image
+                  src={site.heroPhoto.src}
+                  alt={c.ui.heroPhotoAlt}
+                  width={site.heroPhoto.width}
+                  height={site.heroPhoto.height}
+                  preload
+                  sizes="(min-width: 1680px) 900px, (min-width: 1024px) 560px, (min-width: 640px) 420px, 70vw"
+                  className="hero-cutout h-full w-auto max-w-none select-none"
+                  draggable={false}
+                />
+              </div>
             </div>
           </div>
         </div>
 
         {/* Front layer: the signature */}
-        <div aria-hidden="true" data-depth="36" className="hero-signature pointer-events-none absolute z-20">
+        <div
+          aria-hidden="true"
+          data-depth="36"
+          className="hero-signature pointer-events-none absolute z-20"
+        >
           <div data-scroll="signature">
-            <span data-intro="signature" dir="ltr" className="hero-anim block font-script leading-none text-pink">
+            <span
+              data-intro="signature"
+              dir="ltr"
+              className="hero-anim block font-script leading-none text-pink"
+            >
               <span className="ink-reveal">Nat.</span>
             </span>
           </div>
@@ -180,20 +239,36 @@ export function Hero({ locale = "en" }: { locale?: Locale }) {
           >
             {hero.headline}
           </h1>
-          <p data-intro="copy" className="hero-anim mt-4 text-base leading-relaxed text-pretty text-ink-soft sm:text-lg lg:text-base">
+          <p
+            data-intro="copy"
+            className="hero-anim mt-4 text-base leading-relaxed text-pretty text-ink-soft sm:text-lg lg:text-base"
+          >
             {hero.subtitle}
           </p>
-          <div id="hero-actions" data-intro="copy" className="hero-anim mt-6 flex flex-wrap items-center gap-3 lg:flex-col lg:items-stretch">
+          <div
+            id="hero-actions"
+            data-intro="copy"
+            className="hero-anim mt-6 flex flex-wrap items-center gap-3 lg:flex-col lg:items-stretch"
+          >
             <BookCallLink className="max-sm:w-full lg:w-full" locale={locale} />
-            <LinkButton href={sectionShown("caseStudies") ? "#work" : "#services"} variant="ghost" className="max-sm:w-full lg:w-full">
-              {sectionShown("caseStudies") ? c.site.cta.secondary.label : c.site.cta.secondaryServices.label}
+            <LinkButton
+              href={sectionShown("caseStudies") ? "#work" : "#services"}
+              variant="ghost"
+              className="max-sm:w-full lg:w-full"
+            >
+              {sectionShown("caseStudies")
+                ? c.site.cta.secondary.label
+                : c.site.cta.secondaryServices.label}
               <ArrowDown
                 aria-hidden="true"
                 className="size-4 transition-transform duration-300 ease-(--ease-out-quart) group-hover:translate-y-0.5"
               />
             </LinkButton>
           </div>
-          <ul data-intro="copy" className="hero-anim mt-6 grid gap-2 text-sm text-ink-soft lg:hidden">
+          <ul
+            data-intro="copy"
+            className="hero-anim mt-6 grid gap-2 text-sm text-ink-soft lg:hidden"
+          >
             {hero.trustPoints.map((point) => (
               <li key={point} className="flex items-start gap-2">
                 {point}
