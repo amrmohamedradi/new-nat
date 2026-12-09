@@ -25,8 +25,8 @@
 }
 @media (min-width: 1024px) {
   /* Keep both Arabic words clear of the portrait, including their joining strokes. */
-  .arabic-page .hero-greeting { right: auto; left: calc(50% + var(--ph) * 0.36); text-align: right; font-size: calc(var(--ph) * 0.13); }
-  .arabic-page .hero-signature { left: auto; right: calc(50% + var(--ph) * 0.15); text-align: right; }
+  .arabic-page .hero-greeting { right: auto; left: calc(50% + var(--ph) * 0.24); text-align: right; font-size: calc(var(--ph) * 0.13); }
+  .arabic-page .hero-signature { left: auto; right: calc(50% + var(--ph) * 0.15); bottom: calc(var(--ph) * 0.54); text-align: right; }
   .arabic-page .hero-copy { right: 0; left: auto; padding-inline-end: 0; }
   .arabic-page .hero-note { right: auto; left: 2rem; text-align: left; }
 }
@@ -240,6 +240,8 @@
     bottom: calc(var(--ph) * 0.64);
     font-size: calc(var(--ph) * 0.115);
   }
+  /* "Nat." follows the greeting up so it stays on the same line as «أنا». */
+  .arabic-page .hero-signature { bottom: calc(var(--ph) * 0.62); }
 }
 
 /*
