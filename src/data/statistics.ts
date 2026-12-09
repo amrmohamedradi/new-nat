@@ -1,8 +1,7 @@
 // Trust bar: headline numbers and client logos, right under the hero.
 //
-// The client logos are real (supplied by Nat). Stats marked `demo: true` are samples and stay
-// hidden while site.showDemoContent is false. Never publish a number that is not true:
-// to go live with a real stat, replace the value and delete `demo: true`.
+// The stats and client logos below are real (confirmed by Nat). Never publish a number that
+// is not true; a sample stat must carry `demo: true` so it is labelled and can be hidden.
 // To hide one item: set `hidden: true`. To hide the whole bar: site.sections.trust = false.
 
 export type Stat = { id: string; value: string; label: string; demo?: boolean; hidden?: boolean };
@@ -25,10 +24,10 @@ export const trust = {
   heading: "Brands built with care, step by step.",
   demoNote: "Sample figures and logo spaces. They show how this section will look and will be replaced with verified numbers.",
   stats: [
-    { id: "projects", value: "40+", label: "Projects completed", demo: true },
-    { id: "clients", value: "25+", label: "Clients and personal brands", demo: true },
+    { id: "projects", value: "40+", label: "Projects completed" },
+    { id: "clients", value: "25+", label: "Clients and personal brands" },
     { id: "years", value: "10+", label: "Years of experience" },
-    { id: "industries", value: "10+", label: "Industries served", demo: true },
+    { id: "industries", value: "10+", label: "Industries served" },
   ] satisfies Stat[] as Stat[],
   logosLabel: "Brands I have worked with",
   logos: [
