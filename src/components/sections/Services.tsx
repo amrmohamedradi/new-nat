@@ -1,4 +1,4 @@
-import { ArrowUpRight, Check } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import { SignatureWrite } from "@/components/ui/SignatureWrite";
 import { Reveal } from "@/components/ui/Reveal";
 import { ServiceIcon } from "@/components/ui/ServiceIcon";
@@ -64,28 +64,7 @@ export function Services({ locale = "en" }: { locale?: Locale }) {
                 <h3 id={`service-${service.id}`} className="mt-8 font-display text-2xl leading-tight font-semibold tracking-tight text-balance text-ink sm:text-[1.9rem]">
                   {service.title}
                 </h3>
-                <p className="mt-4 border-s-2 border-ink/30 ps-4 font-display text-lg leading-snug text-ink">
-                  <span className="sr-only">{c.ui.theProblem}</span>
-                  {service.problem}
-                </p>
                 <p className="mt-4 text-base leading-relaxed text-ink-soft">{service.description}</p>
-
-                <div className="mt-6 border-t border-ink/15 pt-5">
-                  <p className="text-sm font-medium text-ink">{c.ui.whatYouGet}</p>
-                  <ul className="mt-3 grid gap-2 text-[0.95rem] text-ink sm:grid-cols-2">
-                    {service.deliverables.map((item) => (
-                      <li key={item} className="flex items-start gap-2">
-                        <Check aria-hidden="true" className="mt-1 size-4 shrink-0" strokeWidth={2.25} />
-                        {item}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-
-                <p className="mt-5 text-sm leading-relaxed text-ink-soft">
-                  <span className="font-medium text-ink">{c.ui.bestFor}</span>
-                  {service.forWho}
-                </p>
 
                 <div className="mt-auto pt-7">
                   <InquireLink serviceId={service.id} serviceTitle={service.title} locale={locale} />

@@ -59,7 +59,7 @@ export const site = {
   // Calls to action used across the page.
   cta: {
     // "Free" is a promise: Nat must confirm she offers a free first call.
-    primary: { label: "Book a Free Discovery Call", short: "Book a Call" },
+    primary: { label: "Book a Discovery Call", short: "Book a Call" },
     secondary: { label: "Explore Our Work" },
     // Used instead of `secondary` while the case studies section is off (the button then goes to the services).
     secondaryServices: { label: "Explore Our Services" },

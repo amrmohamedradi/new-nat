@@ -8,5 +8,5 @@ export const hero = {
   subtitle:
     "Strategy, personal branding, visual identity and brand experiences that help founders, creators and growing businesses attract the right clients.",
   // Short, true statements shown under the buttons. Only list what is always true.
-  trustPoints: ["You work directly with Nat", "Scope and price agreed before any work starts", "English & Arabic"],
+  trustPoints: ["Your vision, brought to life with a touch of Nat."],
 };

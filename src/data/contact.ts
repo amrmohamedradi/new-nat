@@ -38,7 +38,7 @@ export const inquiryForm = {
 
   // How the visitor wants to start. The ids are what the form submits.
   startOptions: [
-    { id: "call", label: "Book a free discovery call" },
+    { id: "call", label: "Book a discovery call" },
     { id: "email", label: "Reply by email first" },
   ],
   // Optional "monthly marketing budget" question. Off: the site shows no amounts at all.
