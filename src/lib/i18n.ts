@@ -88,7 +88,7 @@ const ui = {
     language: { href: "/", label: "English", lang: "en", ariaLabel: "View the site in English" },
     greeting: ["أهلًا،", "أنا"],
     greetingSentence: "أهلًا، أنا نات.",
-    heroPhotoAlt: "نات، مستشارة التسويق والعلامات، تقف مكتوفة الذراعين في سترة سوداء",
+    heroPhotoAlt: "نات، مستشارة التسويق والعلامات، ببدلة حمراء ويداها متشابكتان",
     sample: "تجريبي",
     placeholder: "مؤقت",
     demoProject: "مشروع تجريبي",

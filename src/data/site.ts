@@ -44,11 +44,15 @@ export const site = {
   },
 
   heroPhoto: {
-    src: "/brand/nat-black-cutout.webp", // Source: black/_F7A4617.jpg; background removed without regenerating the portrait
-    alt: "Nat, marketing and branding consultant, standing with arms crossed in a black blazer",
-    width: 1021,
+    // Source: the red-suit portrait, upscaled 8x in Magnific (Precision, faithful to the face)
+    // and cut out with Magnific background removal. Replace with a cut-out from the original
+    // high-resolution photo when available.
+    src: "/brand/nat-red-cutout.webp",
+    alt: "Nat, marketing and branding consultant, in a red suit with her hands clasped",
+    width: 904,
     height: 1600,
   },
+
   // `||` (not `??`) so an empty env value also falls back.
   url: process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000",
   instagram: {

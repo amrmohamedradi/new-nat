@@ -213,7 +213,7 @@ Shadows are tokens in `globals.css` (`shadow-panel`, `shadow-ink`, `shadow-halo`
 
 ## Shapes
 
-Soft and round. Pills for every action; generously rounded sheets for cards (1.75rem, 2.25rem from `sm`) and panels (1.5rem); fields at 0.75rem. The signature silhouette is Nat herself: the portrait is cut out along her real outline (an alpha matte from the photo, `public/brand/nat-black-cutout.webp`), never a circle, arch or geometric mask, and stands on the bottom edge of the hero. Circles appear only as small dots (active nav, card hover). The script mark is used as a CSS mask in the ink footer, bleeding off the edge at about 10% pink.
+Soft and round. Pills for every action; generously rounded sheets for cards (1.75rem, 2.25rem from `sm`) and panels (1.5rem); fields at 0.75rem. The signature silhouette is Nat herself: the portrait is cut out along her real outline (an alpha matte from the photo, `public/brand/nat-red-cutout.webp`), never a circle, arch or geometric mask, and stands on the bottom edge of the hero. Circles appear only as small dots (active nav, card hover). The script mark is used as a CSS mask in the ink footer, bleeding off the edge at about 10% pink.
 
 ## Components
 
