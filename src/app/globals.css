@@ -319,6 +319,39 @@
   a:hover svg, button:hover svg { transform: none !important; translate: none !important; }
 }
 
+/* Client logo banner: two copies of the row slide left by one copy's width, so it loops seamlessly.
+   Edges fade into the cream; hover or keyboard focus pauses it. */
+.logo-marquee {
+  overflow: hidden;
+  mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
+}
+.logo-marquee-track {
+  display: flex;
+  width: max-content;
+  animation: logo-marquee 40s linear infinite;
+}
+.logo-marquee:hover .logo-marquee-track,
+.logo-marquee:focus-within .logo-marquee-track { animation-play-state: paused; }
+.logo-marquee-row {
+  display: flex;
+  align-items: center;
+  gap: 4.5rem;
+  padding-inline-end: 4.5rem;
+}
+@media (max-width: 639px) {
+  .logo-marquee-row { gap: 3rem; padding-inline-end: 3rem; }
+  .logo-marquee-track { animation-duration: 30s; }
+}
+@keyframes logo-marquee { to { transform: translateX(-50%); } }
+/* Reduced motion: no movement, just one centred, wrapped row of logos. */
+@media (prefers-reduced-motion: reduce) {
+  .logo-marquee { mask-image: none; -webkit-mask-image: none; }
+  .logo-marquee-track { width: auto; justify-content: center; }
+  .logo-marquee-row { flex-wrap: wrap; justify-content: center; gap: 1rem 3rem; padding: 0; }
+  .logo-marquee-row[aria-hidden="true"] { display: none; }
+}
+
 /* Editorial paper changes give the page a distinct rhythm without extra ornaments. */
 .about-sheet { border-radius: 2.5rem 2.5rem 0 0; }
 @media (min-width: 640px) { .about-sheet { border-radius: 3.5rem 3.5rem 0 0; } }

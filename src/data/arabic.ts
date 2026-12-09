@@ -47,12 +47,9 @@ export const arabic = {
       years: { label: "سنوات من الخبرة" },
       industries: { label: "مجالات عمل" },
     } as Record<string, { label?: string; value?: string }>,
+    // Client names stay as the brands write them; add an entry here only for an Arabic name.
     logos: {
-      "logo-1": { name: "شعار عميل 1" },
-      "logo-2": { name: "شعار عميل 2" },
-      "logo-3": { name: "شعار عميل 3" },
-      "logo-4": { name: "شعار عميل 4" },
-      "logo-5": { name: "شعار عميل 5" },
+      lamasaty: { name: "لمساتي" },
     } as Record<string, { name?: string }>,
   },
 

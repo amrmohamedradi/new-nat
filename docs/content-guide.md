@@ -47,7 +47,7 @@ To replace a demo item with real content:
 
 ## Images
 
-- **Client logos:** put files in `public/clients/` and set `logo: "/clients/name.svg"` on the entry in `statistics.ts`. Add `url` to make the logo a link.
+- **Client logos:** put files in `public/clients/` and add an entry in `statistics.ts` with `logo: "/clients/name.webp"` and the file's `width` and `height` (add `scale` if one looks small). They scroll in a moving banner under the trust heading (a static row for visitors who prefer reduced motion). Add `url` to make a logo a link.
 - **Case study covers:** put files in `public/work/<slug>/` and set `thumbnail: { src: "/work/<slug>/cover.jpg", alt: "…" }`. Without a thumbnail, a typeset cover is built from `cover` (headline, caption, pastel).
 - **Case study gallery:** give each gallery entry a `src`. Entries without one show a labelled "Image placeholder".
 - **Testimonial photos and company logos:** `photo` and `companyLogo` in `testimonials.ts`. Without a photo, the client's initials are shown.

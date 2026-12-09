@@ -26,7 +26,7 @@ export const site = {
   // Set this to `false` before launch: every demo item disappears, and a section with
   // nothing real left in it hides itself. Replace demo items with verified content
   // (and remove their `demo: true`) to show them again.
-  showDemoContent: true,
+  showDemoContent: false, // Off: only verified content is shown.
 
   // Turn whole sections on or off. Navigation links follow these switches.
   sections: {

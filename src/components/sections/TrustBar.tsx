@@ -1,14 +1,17 @@
 import Image from "next/image";
+import type { ClientLogo } from "@/data/statistics";
 import { DemoBadge, DemoNote } from "@/components/ui/Demo";
 import { getCopy, type Locale } from "@/lib/i18n";
 
-/** Headline numbers and client logos, straight after the hero. Every demo item is labelled. */
+/** Headline numbers and a moving banner of client logos, straight after the hero. Every demo item is labelled. */
 export function TrustBar({ locale = "en" }: { locale?: Locale }) {
   const c = getCopy(locale);
   const { trust } = c;
   const visibleStats = trust.stats;
   const visibleLogos = trust.logos;
   const anyDemo = [...visibleStats, ...visibleLogos].some((item) => item.demo);
+  // One or two verified stats sit beside the heading instead of in a half-empty grid.
+  const compactStats = !anyDemo && visibleStats.length > 0 && visibleStats.length <= 2;
   return (
     <section aria-labelledby="trust-title" className="px-4 pt-10 pb-20 sm:px-8 sm:pt-16 sm:pb-24">
       <div className="mx-auto max-w-7xl">
@@ -17,9 +20,21 @@ export function TrustBar({ locale = "en" }: { locale?: Locale }) {
             {trust.heading}
           </h2>
           {anyDemo ? <DemoNote className="md:max-w-md">{trust.demoNote}</DemoNote> : null}
+          {compactStats ? (
+            <dl className="flex gap-10">
+              {visibleStats.map((stat) => (
+                <div key={stat.id} className="flex flex-col">
+                  <dt className="order-2 mt-2 text-sm leading-snug text-ink-soft">{stat.label}</dt>
+                  <dd className="order-1 font-display text-[clamp(2.6rem,6vw,4rem)] leading-none font-light tracking-tight text-ink">
+                    <span dir="ltr">{stat.value}</span>
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          ) : null}
         </div>
 
-        {visibleStats.length ? (
+        {visibleStats.length && !compactStats ? (
           <dl className="mt-10 grid grid-cols-2 gap-x-6 gap-y-10 lg:grid-cols-4">
             {visibleStats.map((stat) => (
               <div key={stat.id} className="flex flex-col border-l border-ink/15 pl-5">
@@ -36,34 +51,63 @@ export function TrustBar({ locale = "en" }: { locale?: Locale }) {
         {visibleLogos.length ? (
           <div className="mt-14">
             <p className="text-sm font-medium text-ink">{trust.logosLabel}</p>
-            <ul className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
-              {visibleLogos.map((logo) => {
-                const content = logo.logo ? (
-                  <Image src={logo.logo} alt={logo.name} width={160} height={64} className="h-10 w-auto object-contain" />
-                ) : (
-                  <span className="text-sm text-ink-soft">{logo.name}</span>
-                );
-                return (
-                  <li
-                    key={logo.id}
-                    className={`relative flex h-20 items-center sm:h-24 justify-center rounded-2xl px-4 ${logo.logo ? "bg-paper" : "border border-dashed border-ink/30"}`}
-                  >
-                    {logo.url ? (
-                      <a href={logo.url} target="_blank" rel="noopener noreferrer" className="flex items-center justify-center rounded-md">
-                        {content}
-                        <span className="sr-only">{c.ui.newTab}</span>
-                      </a>
-                    ) : (
-                      content
-                    )}
-                    {logo.demo ? <DemoBadge label={c.ui.placeholder} className="absolute top-2 end-2" /> : null}
-                  </li>
-                );
-              })}
-            </ul>
+            <LogoMarquee logos={visibleLogos} />
           </div>
         ) : null}
       </div>
     </section>
+  );
+}
+
+/** Logo height in px, scaled by shape so wide wordmarks and square marks look about the same size. */
+function logoHeight(logo: ClientLogo) {
+  const aspect = logo.width && logo.height ? logo.width / logo.height : 2;
+  return Math.round(Math.min(72, Math.max(30, 64 * aspect ** -0.4)) * (logo.scale ?? 1));
+}
+
+/**
+ * A slow, endless banner of client logos. The list is rendered twice and the track moves by
+ * half its width, so the loop is seamless; the copy is hidden from assistive tech.
+ * Pauses on hover and focus. With reduced motion it becomes a static, wrapped row.
+ */
+function LogoMarquee({ logos }: { logos: ClientLogo[] }) {
+  const row = (copy: boolean) => (
+    <ul className="logo-marquee-row" aria-hidden={copy || undefined}>
+      {logos.map((logo) => {
+        const h = logoHeight(logo);
+        const content = logo.logo ? (
+          <Image
+            src={logo.logo}
+            alt={copy ? "" : logo.name}
+            width={logo.width ?? 200}
+            height={logo.height ?? 100}
+            sizes="320px"
+            style={{ height: h, width: "auto" }}
+            className="max-w-none object-contain"
+          />
+        ) : (
+          <span className="text-base font-medium whitespace-nowrap text-ink-soft">{logo.name}</span>
+        );
+        return (
+          <li key={logo.id} className="flex h-24 shrink-0 items-center">
+            {logo.url && !copy ? (
+              <a href={logo.url} target="_blank" rel="noopener noreferrer" className="rounded-md">
+                {content}
+              </a>
+            ) : (
+              content
+            )}
+          </li>
+        );
+      })}
+    </ul>
+  );
+  return (
+    <div className="logo-marquee mt-6" dir="ltr">
+      <div className="logo-marquee-track">
+        {row(false)}
+        {row(true)}
+      </div>
+    </div>
   );
 }
