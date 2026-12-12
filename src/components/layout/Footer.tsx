@@ -1,5 +1,5 @@
 import Image from "next/image";
-import { cacheLife } from "next/cache";
+import { CopyrightYear } from "./CopyrightYear";
 import { ArrowUp } from "lucide-react";
 import { SignatureWrite } from "@/components/ui/SignatureWrite";
 import { site } from "@/data/site";
@@ -7,13 +7,6 @@ import { BookCallLink } from "@/components/ui/CtaLinks";
 import { getCopy, type Locale } from "@/lib/i18n";
 import { FooterCurtain } from "./FooterCurtain";
 import { InstagramIcon } from "./InstagramIcon";
-
-// Cached so prerendering stays deterministic under cacheComponents; refreshes daily.
-async function CopyrightYear() {
-  "use cache";
-  cacheLife("days");
-  return <>{new Date().getFullYear()}</>;
-}
 
 /**
  * The letter's last page. On large screens the page lifts off it like a curtain (see
