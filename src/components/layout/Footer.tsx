@@ -1,6 +1,6 @@
 import Image from "next/image";
 import { CopyrightYear } from "./CopyrightYear";
-import { ArrowUp } from "lucide-react";
+import { ArrowUp, Mail } from "lucide-react";
 import { SignatureWrite } from "@/components/ui/SignatureWrite";
 import { site } from "@/data/site";
 import { BookCallLink } from "@/components/ui/CtaLinks";
@@ -71,6 +71,13 @@ export function Footer({ locale = "en", onOtherPage = false }: { locale?: Locale
                 <InstagramIcon aria-hidden="true" className="size-4 shrink-0" />
                 <span dir="ltr" className="min-w-0 break-words">{site.instagram.handle}</span>
                 <span className="sr-only">{c.ui.instagramNewTab}</span>
+              </a>
+              <a
+                href={`mailto:${site.email}`}
+                className="flex min-h-11 max-w-full items-center gap-2 text-cream/85 transition-colors hover:text-butter"
+              >
+                <Mail aria-hidden="true" className="size-4 shrink-0" />
+                <span dir="ltr" className="min-w-0 break-all">{site.email}</span>
               </a>
             </div>
           </div>

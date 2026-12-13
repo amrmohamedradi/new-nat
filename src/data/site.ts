@@ -58,6 +58,8 @@ export const site = {
     handle: "@marketinggwithnat",
     url: "https://www.instagram.com/marketinggwithnat",
   },
+  // Public contact email, shown in the footer under Instagram.
+  email: "Nathalie@marketinggwithnat.com",
 
   // Calls to action used across the page.
   cta: {
