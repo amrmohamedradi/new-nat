@@ -25,8 +25,8 @@ export function Footer({ locale = "en", onOtherPage = false }: { locale?: Locale
           <SignatureWrite className="font-script font-normal text-pink">Nat.</SignatureWrite>
         </p>
 
-        <div className="mt-14 grid gap-12 border-t border-cream/15 pt-12 sm:mt-20 md:grid-cols-12 md:gap-10">
-          <div className="md:col-span-6">
+        <div className="mt-14 grid gap-12 border-t border-cream/15 pt-12 sm:mt-20 lg:grid-cols-12 lg:gap-10">
+          <div className="lg:col-span-6">
             <a href={onOtherPage ? c.home : "#home"} className="inline-block rounded-md">
               <Image
                 src="/brand/logo-white.svg"
@@ -42,7 +42,7 @@ export function Footer({ locale = "en", onOtherPage = false }: { locale?: Locale
             </div>
           </div>
 
-          <div className="grid grid-cols-1 gap-8 min-[420px]:grid-cols-2 md:col-span-6">
+          <div className="grid grid-cols-1 gap-8 sm:grid-cols-[auto_minmax(0,1fr)] sm:gap-x-16 lg:col-span-6">
             <nav aria-label={c.ui.footerNav}>
               <p className="text-[0.7rem] font-medium tracking-[0.22em] text-cream/65 uppercase">{c.ui.explore}</p>
               <ul className="mt-4 flex flex-col">
@@ -77,7 +77,7 @@ export function Footer({ locale = "en", onOtherPage = false }: { locale?: Locale
                 className="flex min-h-11 max-w-full items-center gap-2 text-cream/85 transition-colors hover:text-butter"
               >
                 <Mail aria-hidden="true" className="size-4 shrink-0" />
-                <span dir="ltr" className="min-w-0 break-all">{site.email}</span>
+                <span dir="ltr" className="whitespace-nowrap text-[clamp(0.875rem,0.8rem+0.3vw,1rem)]">{site.email}</span>
               </a>
             </div>
           </div>
